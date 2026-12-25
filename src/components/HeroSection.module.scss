@@ -1,0 +1,315 @@
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 7rem;
+  padding-bottom: 1.15rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Kinetic Counter-Scrolling Background Role Marquee */
+.marqueeLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.25rem, 1vw, 0.75rem);
+  padding-bottom: 14vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.marqueeRow {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marqueeTrack {
+  display: inline-flex;
+  width: max-content;
+  will-change: transform;
+
+  span {
+    font-family: $font-display;
+    font-size: clamp(3.25rem, 8.2vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.065);
+    padding-right: 0.35em;
+  }
+}
+
+.marqueeBright span {
+  color: rgba(0, 240, 255, 0.11);
+}
+
+.trackLeft {
+  animation: marqueeLeft 32s linear infinite;
+}
+
+.trackRight {
+  animation: marqueeRight 36s linear infinite;
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trackLeft,
+  .trackRight {
+    animation: none;
+  }
+}
+
+/* Full-Bleed Cutout Portrait Centered Behind Typography */
+.portraitLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.25rem;
+  overflow: hidden;
+  perspective: 1200px;
+}
+
+.portraitRimGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 46% 52% at 50% 42%,
+      rgba(0, 240, 255, 0.12) 0%,
+      rgba(76, 53, 222, 0.08) 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      circle 420px at 10% 88%,
+      rgba(76, 53, 222, 0.18) 0%,
+      transparent 72%
+    );
+}
+
+.portraitFrame {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  height: 82vh;
+  max-height: 760px;
+  margin-top: -0.75rem;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.portraitImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  opacity: 1;
+  user-select: none;
+  filter: contrast(1.06) brightness(1.06)
+    drop-shadow(-18px -6px 38px rgba(0, 240, 255, 0.2))
+    drop-shadow(18px 4px 44px rgba(76, 53, 222, 0.26));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.98) 0%,
+    rgba(0, 0, 0, 0.98) 62%,
+    rgba(0, 0, 0, 0.45) 85%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.98) 0%,
+    rgba(0, 0, 0, 0.98) 62%,
+    rgba(0, 0, 0, 0.45) 85%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.cyberPortraitImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  filter: contrast(1.12) brightness(1.15)
+    drop-shadow(0 0 26px rgba(0, 240, 255, 0.45));
+  will-change: opacity, mask-image;
+}
+
+.voidFade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 3, 6, 0.04) 0%,
+    rgba(3, 3, 6, 0) 46%,
+    rgba(3, 3, 6, 0.6) 78%,
+    #030306 100%
+  );
+}
+
+.content {
+  position: relative;
+  z-index: $z-content;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: auto;
+  padding-top: 9rem;
+}
+
+.eyebrow {
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: $accent-cyan;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: clamp(2.5rem, 6.2vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-transform: uppercase;
+  margin: 0 0 0.75rem;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.6;
+  color: $text-secondary;
+  max-width: 42rem;
+  margin: 0 0 2rem;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.primaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 1.65rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #030306;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.secondaryCta {
+  @include glass-panel(9999px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 1.65rem;
+  color: $text-primary;
+  font-weight: 600;
+  font-size: 0.88rem;
+
+  &:hover {
+    border-color: rgba($accent-cyan, 0.5);
+    color: $accent-cyan;
+  }
+}
+
+/* Bottom Hairline Bar matching Reference */
+.hairlineBar {
+  width: 100%;
+  border-top: 1px solid rgba(48, 47, 62, 0.65);
+  padding-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hairlineItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: $text-secondary;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: $text-primary;
+    font-weight: 500;
+  }
+}
+
+.cyanDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $accent-cyan;
+  box-shadow: 0 0 10px rgba($accent-cyan, 0.75);
+}

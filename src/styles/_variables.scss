@@ -1,0 +1,40 @@
+// Core Color Palette — Ultra-Dark 8K Futuristic Void
+$bg-void: #030306;
+$bg-surface-low: #08080f;
+$bg-surface: #0e0e18;
+$bg-surface-high: #151524;
+
+$glow-indigo: rgba(76, 53, 222, 0.28);
+$accent-indigo: #4c35de;
+$accent-cyan: #00f0ff;
+$accent-amber: #f59e0b;
+
+$text-primary: #f3eff7;
+$text-secondary: #adaab1;
+$text-muted: #6c687a;
+
+// Glassmorphism Tokens
+$glass-bg: rgba(255, 255, 255, 0.025);
+$glass-bg-hover: rgba(255, 255, 255, 0.05);
+$glass-border: rgba(255, 255, 255, 0.07);
+$glass-border-hover: rgba(0, 240, 255, 0.28);
+$glass-blur: blur(20px);
+
+// Typography
+$font-display: var(--font-syne), sans-serif;
+$font-sans: var(--font-inter), sans-serif;
+$font-mono: var(--font-jetbrains-mono), monospace;
+
+// Breakpoints
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
+// Z-Index Layers
+$z-canvas-dots: 0;
+$z-hero-portrait: 1;
+$z-hero-3d: 2;
+$z-content: 10;
+$z-navbar: 50;
+$z-drawer: 60;
