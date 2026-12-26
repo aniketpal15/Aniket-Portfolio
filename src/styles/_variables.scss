@@ -1,0 +1,41 @@
+// Color Tokens
+$bg-void: #030306;
+$bg-elevated: rgba(10, 10, 16, 0.85);
+$glow-indigo: rgba(76, 53, 222, 0.28);
+$accent-cyan: #00f0ff;
+$accent-amber: #f59e0b;
+
+$text-primary: #f4f4f8;
+$text-secondary: rgba(244, 244, 248, 0.72);
+$text-muted: rgba(244, 244, 248, 0.46);
+
+$glass-bg: rgba(255, 255, 255, 0.025);
+$glass-bg-hover: rgba(255, 255, 255, 0.05);
+$glass-border: rgba(255, 255, 255, 0.07);
+$glass-border-hover: rgba(0, 240, 255, 0.28);
+
+// Typography
+$font-display: var(--font-syne), system-ui, sans-serif;
+$font-sans: var(--font-inter), system-ui, sans-serif;
+$font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+// Layout & Radii
+$container-max: 1240px;
+$radius-sm: 12px;
+$radius-md: 20px;
+$radius-lg: 28px;
+$radius-pill: 9999px;
+
+// Z-index Layers
+$z-canvas: 0;
+$z-portrait: 1;
+$z-three: 2;
+$z-content: 10;
+$z-navbar: 50;
+$z-modal: 80;
+
+// Breakpoints
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;

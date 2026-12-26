@@ -1,0 +1,119 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.section {
+  position: relative;
+  z-index: $z-content;
+  padding: 5.5rem 0;
+
+  @include respond-above($bp-md) {
+    padding: 7.5rem 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.header {
+  margin-bottom: 3rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+
+  @include respond-above($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-above($bp-xl) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.panel {
+  @include glass-panel-interactive(20px);
+  border-radius: $radius-md;
+  padding: 1.6rem;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.5), transparent);
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+.amberPanel {
+  &::before {
+    background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.55), transparent);
+  }
+
+  &:hover {
+    border-color: rgba(245, 158, 11, 0.34);
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.45),
+      0 0 28px rgba(245, 158, 11, 0.09);
+  }
+}
+
+.panelIndex {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: $text-muted;
+  display: block;
+  margin-bottom: 0.55rem;
+}
+
+.panelTitle {
+  font-family: $font-display;
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 1.25rem;
+}
+
+.pillGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill {
+  font-family: $font-mono;
+  font-size: 0.76rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: $radius-pill;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: $text-secondary;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    background: rgba(0, 240, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.32);
+  }
+}
+
+.amberPanel .pill:hover {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.36);
+}

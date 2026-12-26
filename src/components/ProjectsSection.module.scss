@@ -1,0 +1,192 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.section {
+  position: relative;
+  z-index: $z-content;
+  padding: 5.5rem 0;
+
+  @include respond-above($bp-md) {
+    padding: 7.5rem 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.topRow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+
+  @include respond-above($bp-lg) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.filterBar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  @include glass-panel(18px);
+  padding: 0.4rem;
+  border-radius: $radius-pill;
+  align-self: flex-start;
+}
+
+.filterBtn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0.52rem 1rem;
+  border-radius: $radius-pill;
+  font-family: $font-mono;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  color: $text-secondary;
+  transition: color 0.2s ease;
+
+  &.active {
+    color: #030306;
+    font-weight: 600;
+  }
+}
+
+.activePill {
+  position: absolute;
+  inset: 0;
+  border-radius: $radius-pill;
+  background: linear-gradient(135deg, #ffffff 0%, #c8f9ff 100%);
+  z-index: -1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.35rem;
+
+  @include respond-above($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cardWrapper {
+  perspective: 1100px;
+}
+
+.card {
+  @include glass-panel-interactive(20px);
+  border-radius: $radius-md;
+  padding: 1.75rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform-style: preserve-3d;
+  position: relative;
+  overflow: hidden;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.indexBadge {
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: $text-muted;
+}
+
+.categoryTag {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.72rem;
+  border-radius: $radius-pill;
+  background: rgba(0, 240, 255, 0.09);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  color: $accent-cyan;
+}
+
+.cardTitle {
+  font-family: $font-display;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.3rem;
+}
+
+.cardSubtitle {
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: $accent-amber;
+  margin: 0 0 0.95rem;
+}
+
+.cardDesc {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: $text-secondary;
+  margin: 0 0 1rem;
+}
+
+.impactBox {
+  padding: 0.75rem 0.95rem;
+  border-radius: $radius-sm;
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 2px solid $accent-cyan;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #d8fbff;
+  margin-bottom: 1.25rem;
+}
+
+.stackRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+
+.stackPill {
+  font-family: $font-mono;
+  font-size: 0.71rem;
+  padding: 0.3rem 0.64rem;
+  border-radius: $radius-pill;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: $text-secondary;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: #ffffff;
+  transition: color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    color: $accent-cyan;
+    transform: translateX(2px);
+  }
+}

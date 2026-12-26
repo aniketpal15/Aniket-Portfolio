@@ -1,0 +1,151 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.section {
+  position: relative;
+  z-index: $z-content;
+  padding: 5.5rem 0;
+
+  @include respond-above($bp-md) {
+    padding: 7.5rem 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.header {
+  margin-bottom: 3.25rem;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 1.75rem;
+
+  @include respond-above($bp-md) {
+    padding-left: 2.5rem;
+  }
+}
+
+.trackLine {
+  position: absolute;
+  left: 6px;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: $radius-pill;
+  overflow: hidden;
+}
+
+.progressLine {
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  background: linear-gradient(180deg, $accent-cyan 0%, $accent-amber 100%);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.item {
+  position: relative;
+}
+
+.nodeDot {
+  position: absolute;
+  left: -1.75rem;
+  top: 1.55rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: $bg-void;
+  border: 2px solid $accent-cyan;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.65);
+
+  @include respond-above($bp-md) {
+    left: -2.5rem;
+  }
+}
+
+.card {
+  @include glass-panel-interactive(20px);
+  border-radius: $radius-md;
+  padding: 1.65rem;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.period {
+  font-family: $font-mono;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent-cyan;
+}
+
+.typeBadge {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.68rem;
+  border-radius: $radius-pill;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: #fde68a;
+}
+
+.role {
+  font-family: $font-display;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.25rem;
+}
+
+.org {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: $text-secondary;
+  margin: 0 0 0.85rem;
+}
+
+.summary {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: $text-secondary;
+  margin: 0 0 1rem;
+}
+
+.highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.highlightItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  color: $text-muted;
+
+  &::before {
+    content: '▸';
+    color: $accent-cyan;
+    line-height: 1.35;
+  }
+}

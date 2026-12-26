@@ -1,0 +1,62 @@
+@use './variables' as *;
+
+@mixin glass-panel($blur: 20px) {
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+}
+
+@mixin glass-panel-interactive($blur: 20px) {
+  @include glass-panel($blur);
+  transition:
+    background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    background: $glass-bg-hover;
+    border-color: $glass-border-hover;
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.45),
+      0 0 28px rgba(0, 240, 255, 0.08);
+  }
+}
+
+@mixin text-gradient($from: #ffffff, $to: rgba(244, 244, 248, 0.56)) {
+  background: linear-gradient(180deg, $from 0%, $to 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@mixin accent-gradient-text {
+  background: linear-gradient(95deg, #ffffff 0%, $accent-cyan 55%, $accent-amber 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@mixin container {
+  width: 100%;
+  max-width: $container-max;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (min-width: $bp-md) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@mixin respond-above($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+@mixin respond-below($bp) {
+  @media (max-width: ($bp - 1px)) {
+    @content;
+  }
+}

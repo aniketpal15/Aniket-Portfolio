@@ -1,0 +1,235 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.section {
+  position: relative;
+  z-index: $z-content;
+  padding: 5.5rem 0 3rem;
+
+  @include respond-above($bp-md) {
+    padding: 7.5rem 0 4rem;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+
+  @include respond-above($bp-lg) {
+    grid-template-columns: 0.95fr 1.15fr;
+    gap: 2rem;
+  }
+}
+
+.infoPanel {
+  @include glass-panel(20px);
+  border-radius: $radius-md;
+  padding: 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.directList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.directItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.05rem;
+  border-radius: $radius-sm;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+
+  &:hover {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.35);
+    transform: translateY(-1px);
+  }
+}
+
+.directLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.directLabel {
+  display: block;
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.directValue {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.socialRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.socialPill {
+  @include glass-panel(16px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: $radius-pill;
+  font-size: 0.84rem;
+  color: $text-secondary;
+  transition: color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(0, 240, 255, 0.4);
+  }
+}
+
+.formPanel {
+  @include glass-panel(22px);
+  border-radius: $radius-md;
+  padding: 1.85rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+
+  @include respond-above($bp-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.label {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $text-secondary;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: $radius-sm;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(3, 3, 8, 0.65);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.93rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: $text-muted;
+  }
+
+  &:focus {
+    border-color: $accent-cyan;
+    box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
+  }
+}
+
+.textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.7rem;
+  border: none;
+  border-radius: $radius-pill;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #030306;
+  background: linear-gradient(135deg, #ffffff 0%, #c8f9ff 100%);
+  box-shadow: 0 10px 30px rgba(0, 240, 255, 0.25);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(0, 240, 255, 0.42);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.feedbackSuccess,
+.feedbackError {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  border-radius: $radius-sm;
+  font-size: 0.88rem;
+}
+
+.feedbackSuccess {
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: #d8fbff;
+}
+
+.feedbackError {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+}
+
+.footer {
+  margin-top: 4.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-family: $font-mono;
+  font-size: 0.76rem;
+  color: $text-muted;
+
+  @include respond-above($bp-md) {
+    flex-direction: row;
+    align-items: center;
+  }
+}

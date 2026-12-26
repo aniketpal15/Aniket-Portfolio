@@ -1,0 +1,250 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6.2rem 1.25rem 1.8rem;
+  overflow: hidden;
+
+  @include respond-above($bp-md) {
+    padding: 7rem 2.5rem 2.4rem;
+  }
+}
+
+.portraitStage {
+  position: absolute;
+  inset: 0;
+  z-index: $z-portrait;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4.5rem;
+  pointer-events: none;
+  perspective: 1200px;
+
+  @include respond-above($bp-md) {
+    align-items: center;
+    padding-top: 2rem;
+  }
+}
+
+.portraitParallax {
+  position: relative;
+  width: min(88vw, 420px);
+  height: min(56vh, 460px);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+
+  @include respond-above($bp-md) {
+    width: min(72vw, 600px);
+    height: min(82vh, 740px);
+  }
+
+  /* Radial & bottom fade into #030306 void */
+  mask-image:
+    radial-gradient(ellipse 68% 76% at 50% 44%, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.48) 72%, rgba(0, 0, 0, 0) 98%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 1) 62%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 68% 76% at 50% 44%, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.48) 72%, rgba(0, 0, 0, 0) 98%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 1) 62%, rgba(0, 0, 0, 0) 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.portraitImage {
+  object-fit: contain;
+  object-position: center top;
+  filter:
+    contrast(1.06)
+    saturate(1.08)
+    drop-shadow(0 0 42px rgba(0, 240, 255, 0.14))
+    drop-shadow(0 0 65px rgba(76, 53, 222, 0.25));
+}
+
+.voidGradient {
+  position: absolute;
+  inset: 0;
+  z-index: $z-portrait;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3, 3, 6, 0.4) 0%, rgba(3, 3, 6, 0.08) 34%, rgba(3, 3, 6, 0.86) 84%, $bg-void 100%);
+}
+
+.content {
+  position: relative;
+  z-index: $z-content;
+  @include container;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: auto;
+  margin-bottom: 0.75rem;
+  padding-top: 11rem;
+
+  @include respond-above($bp-md) {
+    padding-top: 14rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.statusBadge {
+  @include glass-panel(16px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: $radius-pill;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: $text-secondary;
+  margin-bottom: 1.35rem;
+}
+
+.pulseDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $accent-cyan;
+  box-shadow: 0 0 10px $accent-cyan;
+  animation: pulse 2.2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.title {
+  font-family: $font-display;
+  font-size: clamp(3.1rem, 10.5vw, 8.6rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+  background: linear-gradient(180deg, #ffffff 15%, rgba(226, 246, 255, 0.82) 72%, rgba(0, 240, 255, 0.52) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.tagline {
+  font-family: $font-mono;
+  font-size: clamp(0.75rem, 1.35vw, 0.95rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $accent-cyan;
+  margin: 0 0 1rem;
+}
+
+.subtitle {
+  font-size: clamp(0.98rem, 1.5vw, 1.18rem);
+  line-height: 1.6;
+  color: $text-secondary;
+  max-width: 39rem;
+  margin: 0 0 2rem;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.9rem 1.7rem;
+  border-radius: $radius-pill;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #030306;
+  background: linear-gradient(135deg, #ffffff 0%, #c8f9ff 100%);
+  box-shadow: 0 10px 34px rgba(0, 240, 255, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(0, 240, 255, 0.45);
+  }
+}
+
+.secondaryBtn {
+  @include glass-panel(18px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.9rem 1.65rem;
+  border-radius: $radius-pill;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #ffffff;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(0, 240, 255, 0.4);
+    transform: translateY(-2px);
+  }
+}
+
+.metricBar {
+  position: relative;
+  z-index: $z-content;
+  @include container;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 2rem;
+
+  @include respond-above($bp-lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.metricCard {
+  @include glass-panel(18px);
+  border-radius: $radius-sm;
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.metricValue {
+  font-family: $font-display;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.metricLabel {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $accent-cyan;
+}
+
+.metricDetail {
+  font-size: 0.76rem;
+  color: $text-muted;
+}
