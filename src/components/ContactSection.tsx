@@ -1,242 +1,161 @@
-'use client';
+"use client";
 
-import { useState, type FormEvent } from 'react';
-import {
-  AlertCircle,
-  ArrowUpRight,
-  CheckCircle2,
-  Code2,
-  Github,
-  Linkedin,
-  Mail,
-  Phone,
-  Send,
-} from 'lucide-react';
-import { PORTFOLIO_DATA } from '@/data/portfolio';
-import styles from './ContactSection.module.scss';
+import { FormEvent, useState } from "react";
+import { Mail, Send } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
+import styles from "./ContactSection.module.scss";
 
-interface FormState {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}
+export default function ContactSection() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [statusText, setStatusText] = useState("");
+  const [isError, setIsError] = useState(false);
 
-export function ContactSection() {
-  const [form, setForm] = useState<FormState>({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [feedback, setFeedback] = useState('');
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setStatus('submitting');
-    setFeedback('');
+    setSubmitting(true);
+    setStatusText("");
+    setIsError(false);
 
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          subject: "Portfolio Contact Inquiry",
+          message,
+        }),
       });
-
-      const data = (await res.json()) as { message?: string; error?: string };
+      const data = await res.json();
 
       if (!res.ok) {
-        setStatus('error');
-        setFeedback(data.error ?? 'Could not send message. Please verify your inputs.');
-        return;
+        setIsError(true);
+        setStatusText(data.error || "Please check your inputs.");
+      } else {
+        setStatusText("Message queued for Aniket Pal — thank you.");
+        setName("");
+        setEmail("");
+        setMessage("");
       }
-
-      setStatus('success');
-      setFeedback(data.message ?? 'Message received! I will respond shortly.');
-      setForm({ name: '', email: '', subject: '', message: '' });
     } catch {
-      setStatus('error');
-      setFeedback('Network error. Please email me directly at aniketpal863@gmail.com.');
+      setIsError(true);
+      setStatusText("Network error. Please email directly.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className={styles.section}>
-      <div className={styles.container}>
-        <div style={{ marginBottom: '3rem' }}>
-          <span className="section-eyebrow">05 / Connect &amp; Hire</span>
-          <h2 className="section-title">Let&apos;s Build Something Exceptional</h2>
-          <p className="section-subtitle">
-            Open to Software Engineering, Full-Stack, and AI/ML internships or freelance 3D web
-            builds.
+    <footer id="contact" className={styles.footer}>
+      <div className={styles.card}>
+        <div className={styles.head}>
+          <span className={styles.eyebrow}>05 // INITIATE CONTACT</span>
+          <h2 className={styles.title}>Let&apos;s Build Together</h2>
+          <p className={styles.subtitle}>
+            Open for software engineering internships, AI/ML collaborations, and
+            3D web builds.
           </p>
         </div>
 
-        <div className={styles.grid}>
-          {/* Direct Contact & Socials */}
-          <div className={styles.infoPanel}>
-            <div className={styles.directList}>
-              <a href={`mailto:${PORTFOLIO_DATA.socials.email}`} className={styles.directItem}>
-                <div className={styles.directLeft}>
-                  <Mail size={18} color="#00f0ff" />
-                  <div>
-                    <span className={styles.directLabel}>Email</span>
-                    <span className={styles.directValue}>{PORTFOLIO_DATA.socials.email}</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={16} />
-              </a>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <div className={styles.rowTwo}>
+            <label className={styles.field}>
+              <span className={styles.label}>Name</span>
+              <input
+                type="text"
+                required
+                minLength={2}
+                placeholder="Your name or company"
+                className={styles.input}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
 
-              <a
-                href={`tel:${PORTFOLIO_DATA.socials.phone.replace(/\s+/g, '')}`}
-                className={styles.directItem}
-              >
-                <div className={styles.directLeft}>
-                  <Phone size={18} color="#f59e0b" />
-                  <div>
-                    <span className={styles.directLabel}>Phone / WhatsApp</span>
-                    <span className={styles.directValue}>{PORTFOLIO_DATA.socials.phone}</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={16} />
-              </a>
-            </div>
-
-            <div>
-              <span className={styles.directLabel} style={{ marginBottom: '0.75rem' }}>
-                Verified Socials
-              </span>
-              <div className={styles.socialRow}>
-                <a
-                  href={PORTFOLIO_DATA.socials.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.socialPill}
-                >
-                  <Linkedin size={15} />
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href={PORTFOLIO_DATA.socials.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.socialPill}
-                >
-                  <Github size={15} />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={PORTFOLIO_DATA.socials.leetcode}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.socialPill}
-                >
-                  <Code2 size={15} />
-                  <span>LeetCode</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Form */}
-          <div className={styles.formPanel}>
-            <form onSubmit={handleSubmit} className={styles.form} noValidate>
-              <div className={styles.row2}>
-                <div className={styles.field}>
-                  <label htmlFor="contact-name" className={styles.label}>
-                    Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    minLength={2}
-                    placeholder="Recruiter / Founder Name"
-                    className={styles.input}
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="contact-email" className={styles.label}>
-                    Email
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    required
-                    placeholder="you@company.com"
-                    className={styles.input}
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="contact-subject" className={styles.label}>
-                  Subject
-                </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Email</span>
+              <div className={styles.inputWrap}>
+                <Mail size={17} aria-hidden="true" />
                 <input
-                  id="contact-subject"
-                  type="text"
+                  type="email"
                   required
-                  minLength={3}
-                  placeholder="Software Engineering Internship / Project Inquiry"
-                  className={styles.input}
-                  value={form.subject}
-                  onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                  inputMode="email"
+                  placeholder="you@company.com"
+                  className={`${styles.input} ${styles.inputWithIcon}`}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
-
-              <div className={styles.field}>
-                <label htmlFor="contact-message" className={styles.label}>
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  required
-                  minLength={10}
-                  placeholder="Share role details, timeline, or project scope..."
-                  className={styles.textarea}
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                />
-              </div>
-
-              {status === 'success' && (
-                <div className={styles.feedbackSuccess} role="status">
-                  <CheckCircle2 size={17} />
-                  <span>{feedback}</span>
-                </div>
-              )}
-
-              {status === 'error' && (
-                <div className={styles.feedbackError} role="alert">
-                  <AlertCircle size={17} />
-                  <span>{feedback}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={status === 'submitting'}
-                className={styles.submitBtn}
-              >
-                <Send size={16} />
-                <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
-              </button>
-            </form>
+            </label>
           </div>
-        </div>
 
-        <footer className={styles.footer}>
-          <span>© {new Date().getFullYear()} Aniket Pal — Built with Next.js, Three.js, GSAP &amp; Lenis</span>
-          <span>UEM Kolkata • B.Tech CSE (Networks)</span>
-        </footer>
+          <label className={styles.field}>
+            <span className={styles.label}>Message</span>
+            <textarea
+              rows={4}
+              required
+              minLength={10}
+              placeholder="Tell me about the role, project, or timeline..."
+              className={styles.textarea}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+          </label>
+
+          <div className={styles.submitRow}>
+            <span
+              className={styles.statusText}
+              data-error={isError}
+              role="status"
+              aria-live="polite"
+            >
+              {statusText}
+            </span>
+            <button
+              type="submit"
+              className={styles.submitBtn}
+              disabled={submitting}
+            >
+              <span>{submitting ? "Sending..." : "Send Message"}</span>
+              <Send size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </form>
       </div>
-    </section>
+
+      <div className={styles.directBar}>
+        <a href={`mailto:${PROFILE.contact.email}`}>{PROFILE.contact.email}</a>
+        <span aria-hidden="true">|</span>
+        <a href={PROFILE.contact.phoneHref}>{PROFILE.contact.phone}</a>
+        <span aria-hidden="true">|</span>
+        <a
+          href={PROFILE.contact.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          linkedin.com/in/aniket-pal-407639378
+        </a>
+        <span aria-hidden="true">|</span>
+        <a
+          href={PROFILE.contact.github}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          github.com/aniketpal15
+        </a>
+        <span aria-hidden="true">|</span>
+        <a
+          href={PROFILE.contact.leetcode}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          leetcode.com/u/Aniketfast/
+        </a>
+      </div>
+    </footer>
   );
 }

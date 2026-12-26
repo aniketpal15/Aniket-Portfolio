@@ -1,31 +1,38 @@
-import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Syne } from 'next/font/google';
-import { SmoothScrollProvider } from '@/components/SmoothScrollProvider';
-import { DotMatrixBackground } from '@/components/DotMatrixBackground';
-import '@/styles/globals.scss';
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Syne } from "next/font/google";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
+import "@/styles/globals.scss";
 
 const syne = Syne({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-syne',
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-syne",
 });
 
 const inter = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-inter',
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-jetbrains',
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
-  title: 'Aniket Pal — Full-Stack Developer, AI/ML Builder & 3D Web Engineer',
+  title: "Aniket Pal — Full-Stack, AI/ML & 3D Web Developer",
   description:
-    'Portfolio of Aniket Pal (UEM Kolkata) — Building scalable full-stack platforms, AI/ML engines, and interactive 3D web experiences.',
+    "Portfolio of Aniket Pal — B.Tech CSE (Networks) at UEM Kolkata. Building scalable full-stack platforms, AI/ML engines & interactive 3D web experiences.",
+  keywords: [
+    "Aniket Pal",
+    "Full-Stack Developer",
+    "AI/ML Engineer",
+    "Three.js",
+    "Next.js",
+    "UEM Kolkata",
+  ],
 };
 
 export default function RootLayout({
@@ -39,11 +46,7 @@ export default function RootLayout({
       className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body>
-        <SmoothScrollProvider>
-          <DotMatrixBackground />
-          <div className="noise-overlay" aria-hidden="true" />
-          {children}
-        </SmoothScrollProvider>
+        <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
   );

@@ -1,290 +1,333 @@
-export type ProjectCategory = 'All' | 'Full-Stack' | 'AI-ML' | '3D & Hardware';
+export type ProjectCategory = "All" | "Full-Stack" | "AI-ML" | "3D & Hardware";
 
 export interface ProjectItem {
   id: string;
-  index: string;
+  step: string;
   title: string;
+  category: Exclude<ProjectCategory, "All">;
   subtitle: string;
-  category: Exclude<ProjectCategory, 'All'>;
   description: string;
   impact: string;
-  stack: string[];
+  tech: string[];
+  accent: "cyan" | "amber" | "indigo";
   githubUrl?: string;
   liveUrl?: string;
-  featured?: boolean;
+}
+
+export interface ExperienceItem {
+  id: string;
+  step: string;
+  period: string;
+  role: string;
+  organization: string;
+  badge: string;
+  description: string;
+  highlights: string[];
+  accent: "cyan" | "amber" | "indigo";
 }
 
 export interface TechGroup {
   id: string;
-  index: string;
   title: string;
-  accent: 'cyan' | 'amber';
+  subtitle: string;
+  accent: "cyan" | "amber" | "indigo";
   items: string[];
 }
 
-export interface TimelineItem {
-  id: string;
-  period: string;
-  role: string;
-  organization: string;
-  type: 'Internship' | 'Venture' | 'Leadership';
-  summary: string;
-  highlights: string[];
-}
+export const PROFILE = {
+  name: "Aniket Pal",
+  brandMark: "AP.",
+  tagline: "Full-Stack Web Developer • AI/ML Builder • DSA Solver",
+  heroSubtitle:
+    "Building scalable full-stack platforms, AI/ML engines & interactive 3D web experiences.",
+  location: "Kolkata, India",
+  availability: "Open to SWE, Full-Stack & AI/ML Internships",
+  education: {
+    degree: "B.Tech CSE (Networks), 2nd Year",
+    institution: "University of Engineering and Management (UEM), Kolkata",
+    expectedGraduation: "Expected 2029",
+    sem1Sgpa: "8.61",
+    sem2Sgpa: "7.95",
+  },
+  portraits: {
+    heroCutout: "/assets/images/optimized/2.webp",
+    aboutSecondary: "/assets/images/optimized/7.webp",
+    contactAccent: "/assets/images/optimized/6.webp",
+  },
+  contact: {
+    email: "aniketpal863@gmail.com",
+    phone: "+91 9830813359",
+    phoneHref: "tel:+919830813359",
+    linkedin: "https://www.linkedin.com/in/aniket-pal-407639378",
+    github: "https://github.com/aniketpal15",
+    leetcode: "https://leetcode.com/u/Aniketfast/",
+  },
+};
 
-export const PORTFOLIO_DATA = {
-  profile: {
-    name: 'Aniket Pal',
-    monogram: 'AP.',
-    tagline: 'Full-Stack Web Developer • AI/ML Builder • DSA Solver',
-    heroSubtitle:
-      'Building scalable full-stack platforms, AI/ML engines & interactive 3D web experiences.',
-    location: 'Kolkata, India',
-    availability: 'Open to Software Engineering & AI/ML Internships',
-    education: {
-      degree: 'B.Tech CSE (Networks), 2nd Year',
-      institution: 'University of Engineering and Management (UEM), Kolkata',
-      expected: 'Expected 2029',
-      sgpa: 'Sem 1 SGPA: 8.61 | Sem 2 SGPA: 7.95',
-    },
-    portraits: {
-      heroCutout: '/assets/images/5.png',
-      aboutCutout: '/assets/images/4.png',
-    },
+export const KEY_METRICS = [
+  {
+    value: "100+",
+    label: "LeetCode Problems",
+    detail: "Handle: Aniketfast",
   },
-  metrics: [
-    { label: 'LeetCode Solved', value: '100+', detail: 'Handle: Aniketfast' },
-    { label: 'Academic SGPA', value: '8.61 / 7.95', detail: 'UEM Kolkata (Sem 1 & 2)' },
-    { label: 'NPTEL Certified', value: '2x', detail: 'C & Java Programming' },
-    { label: 'Cloud & Full-Stack', value: 'Google Cloud', detail: 'Arcade Badges • MERN & SQL' },
-  ],
-  credentials: [
-    '100+ LeetCode Problems Solved (Aniketfast)',
-    '2x NPTEL Certified (C & Java)',
-    'Google Cloud Skills Boost Arcade Badges',
-    'MERN & SQL Certified (Apna College)',
-    'Enrolled in Apna College AI/ML Prime',
-  ],
-  socials: {
-    email: 'aniketpal863@gmail.com',
-    phone: '+91 9830813359',
-    linkedin: 'https://www.linkedin.com/in/aniket-pal-407639378',
-    github: 'https://github.com/aniketpal15',
-    leetcode: 'https://leetcode.com/u/Aniketfast/',
+  {
+    value: "8.61 / 7.95",
+    label: "Sem 1 & 2 SGPA",
+    detail: "UEM Kolkata • B.Tech CSE (Networks)",
   },
-  techStack: [
-    {
-      id: 'fullstack',
-      index: '01',
-      title: 'Full-Stack',
-      accent: 'cyan',
-      items: [
-        'Next.js',
-        'React',
-        'Node.js',
-        'Express.js',
-        'MongoDB',
-        'Mongoose',
-        'EJS',
-        'SQL',
-        'PostgreSQL',
-        'FastAPI',
-        'PHP',
-      ],
-    },
-    {
-      id: 'aiml',
-      index: '02',
-      title: 'AI/ML & Data',
-      accent: 'amber',
-      items: ['Python', 'NumPy', 'XGBoost', 'SHAP', 'Streamlit'],
-    },
-    {
-      id: 'three-motion',
-      index: '03',
-      title: '3D, Shaders & Motion',
-      accent: 'cyan',
-      items: [
-        'Three.js',
-        'React Three Fiber',
-        'GLSL Shaders',
-        'GSAP',
-        'Lenis',
-        'Framer Motion',
-        'Blender',
-        'SCSS',
-      ],
-    },
-    {
-      id: 'languages-cloud',
-      index: '04',
-      title: 'Languages & Cloud',
-      accent: 'amber',
-      items: [
-        'Java',
-        'C',
-        'JavaScript',
-        'TypeScript',
-        'Git',
-        'Vercel',
-        'Cloudflare Pages',
-        'Supabase',
-      ],
-    },
-  ] satisfies TechGroup[],
-  projects: [
-    {
-      id: 'ubo-compliance',
-      index: '01',
-      title: 'UBO Compliance & Entity Registry',
-      subtitle: 'Multi-Tenant B2B SaaS MVP',
-      category: 'Full-Stack',
-      description:
-        'Software Development Intern project: architected a multi-tenant B2B compliance and beneficial-ownership registry in SQL, automating entity verification across GLEIF, SEC EDGAR, and OFAC sanctions datasets.',
-      impact: 'Production multi-tenant SQL pipeline deployed across Supabase, Vercel & Render.',
-      stack: ['SQL', 'PostgreSQL', 'Supabase', 'Vercel', 'Render', 'GLEIF / SEC EDGAR / OFAC'],
-      githubUrl: 'https://github.com/aniketpal15',
-      featured: true,
-    },
-    {
-      id: 'rnaseq-oncology',
-      index: '02',
-      title: 'RNA-Seq Cancer Subtype Predictor',
-      subtitle: 'Oncology AI Engine',
-      category: 'AI-ML',
-      description:
-        'End-to-end Streamlit machine learning application classifying five cancer subtypes from high-dimensional TCGA gene expression profiles using ANOVA SelectKBest feature selection, XGBoost, and SHAP TreeExplainer.',
-      impact: 'Interpretable multi-class genomic classification with per-patient SHAP explanations.',
-      stack: ['Python', 'XGBoost', 'SHAP', 'ANOVA SelectKBest', 'Streamlit', 'NumPy'],
-      githubUrl: 'https://github.com/aniketpal15',
-      featured: true,
-    },
-    {
-      id: 'orbithub-aether',
-      index: '03',
-      title: 'OrbitHub / Aether',
-      subtitle: 'Multi-Account AI Quota Utility',
-      category: 'Full-Stack',
-      description:
-        'Dark glassmorphic desktop utility built to monitor and manage Gemini and Claude token quotas across multiple developer accounts in real time with fluid micro-interactions.',
-      impact: 'Cross-account LLM quota telemetry in a lightweight native desktop shell.',
-      stack: ['React', 'Tailwind CSS', 'Framer Motion', 'Electron / Tauri', 'TypeScript'],
-      githubUrl: 'https://github.com/aniketpal15',
-      featured: true,
-    },
-    {
-      id: 'pinflora',
-      index: '04',
-      title: 'PinFlora',
-      subtitle: 'Social Image-Sharing Platform',
-      category: 'Full-Stack',
-      description:
-        'Full-stack social visual discovery platform with user authentication, curated boards, image uploads, and responsive masonry feeds powered by Express and MongoDB.',
-      impact: 'Complete MVC architecture with persistent user collections and media routing.',
-      stack: ['Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'EJS'],
-      githubUrl: 'https://github.com/aniketpal15',
-    },
-    {
-      id: 'autonomous-qa',
-      index: '05',
-      title: 'Autonomous QA Inspector',
-      subtitle: 'AI-Powered Test & Audit Engine',
-      category: 'AI-ML',
-      description:
-        'Full-stack automated quality inspection platform combining a React dashboard, FastAPI backend, PostgreSQL persistence, and the Google Gemini API to diagnose defects and generate structured QA reports.',
-      impact: 'Automated LLM-driven inspection workflow deployed on Vercel.',
-      stack: ['React', 'FastAPI', 'PostgreSQL', 'Google Gemini API', 'Vercel'],
-      githubUrl: 'https://github.com/aniketpal15',
-    },
-    {
-      id: 'blue-mug-cafe',
-      index: '06',
-      title: 'Blue Mug Cafe',
-      subtitle: 'Dark 3D Showcase Website',
-      category: '3D & Hardware',
-      description:
-        'Atmospheric dark-themed 3D brand showcase crafted with interactive spatial visuals, smooth scroll choreography, and edge-cached delivery on Cloudflare Pages.',
-      impact: 'High-contrast 3D web experience with sub-second global edge delivery.',
-      stack: ['Three.js', 'GSAP', 'SCSS', 'Cloudflare Pages'],
-      githubUrl: 'https://github.com/aniketpal15',
-    },
-    {
-      id: 'codealpha-java',
-      index: '07',
-      title: 'CodeAlpha Java Suite',
-      subtitle: 'AI Chatbot, Trading & Grade Systems',
-      category: 'AI-ML',
-      description:
-        'Three-application Java engineering suite developed during the CodeAlpha internship: an NLP-driven AI Chatbot, a simulated Stock Trading Platform, and a Student Grade Tracker.',
-      impact: 'Awarded Internship Completion Certificate + Letter of Recommendation (LOR).',
-      stack: ['Java', 'OOP', 'Data Structures', 'Algorithms'],
-      githubUrl: 'https://github.com/aniketpal15',
-    },
-    {
-      id: 'smart-parking-iot',
-      index: '08',
-      title: 'Arduino Uno Smart Car Parking',
-      subtitle: 'Embedded IoT Automation System',
-      category: '3D & Hardware',
-      description:
-        'Real-time hardware/IoT parking management system integrating 8 infrared sensors, an automated servo barrier gate, and a 16x2 I2C LCD display for live slot availability.',
-      impact: 'Zero-collision automated entry/exit gate control with live slot telemetry.',
-      stack: ['Arduino Uno', 'C / C++', '8x IR Sensors', 'Servo Gate', '16x2 I2C LCD'],
-      githubUrl: 'https://github.com/aniketpal15',
-    },
-  ] satisfies ProjectItem[],
-  timeline: [
-    {
-      id: 'ubo-intern',
-      period: '2026',
-      role: 'Software Development Intern',
-      organization: 'UBO B2B Compliance SaaS MVP',
-      type: 'Internship',
-      summary:
-        'Engineered core multi-tenant SQL schemas and external regulatory ingestion pipelines for a B2B compliance and entity registry platform.',
-      highlights: [
-        'Integrated GLEIF, SEC EDGAR, and OFAC entity & sanctions data',
-        'Deployed across Supabase, Vercel, and Render with strict tenant isolation',
-      ],
-    },
-    {
-      id: 'codealpha-intern',
-      period: 'Sep – Oct 2026',
-      role: 'Java Programming Intern',
-      organization: 'CodeAlpha',
-      type: 'Internship',
-      summary:
-        'Designed and delivered a multi-module Java software suite spanning conversational AI, simulated trading mechanics, and academic analytics.',
-      highlights: [
-        'Built AI Chatbot, Stock Trading Platform, and Student Grade Tracker',
-        'Earned Internship Certificate and Letter of Recommendation (LOR)',
-      ],
-    },
-    {
-      id: 'wadhwani-ignite',
-      period: '2026',
-      role: 'Venture Builder',
-      organization: 'Wadhwani Foundation Ignite Venture',
-      type: 'Venture',
-      summary:
-        'Authored and pitched an autonomous Drone Parcel Delivery venture proposal focused on last-mile logistics efficiency.',
-      highlights: [
-        'Defined unit economics, payload routing, and operational feasibility',
-        'Presented technical architecture and go-to-market roadmap',
-      ],
-    },
-    {
-      id: 'uem-organizer',
-      period: '2026',
-      role: 'Event Organizer',
-      organization: 'UEM Kolkata — DriveBlaze / Orion & Esports',
-      type: 'Leadership',
-      summary:
-        'Led end-to-end technical and community operations for flagship campus competitions at UEM Kolkata.',
-      highlights: [
-        'Organized the Orion Web Dev Challenge & DriveBlaze showcase',
-        'Coordinated the UEM Kolkata Online Free Fire Tournament',
-      ],
-    },
-  ] satisfies TimelineItem[],
-} as const;
+  {
+    value: "2x NPTEL",
+    label: "C & Java Certified",
+    detail: "IIT-backed Programming Credentials",
+  },
+  {
+    value: "GCP Arcade",
+    label: "Cloud Skills Badges",
+    detail: "MERN & SQL Certified • AI/ML Prime",
+  },
+];
+
+export const CERTIFICATIONS = [
+  "2x NPTEL Certified (C & Java)",
+  "Google Cloud Skills Boost Arcade Badges",
+  "MERN & SQL Certified (Apna College)",
+  "Enrolled in Apna College AI/ML Prime",
+];
+
+export const TECH_STACK_GROUPS: TechGroup[] = [
+  {
+    id: "fullstack",
+    title: "Full-Stack",
+    subtitle: "Production web apps, APIs & multi-tenant SQL/NoSQL architectures",
+    accent: "cyan",
+    items: [
+      "Next.js",
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Mongoose",
+      "EJS",
+      "SQL",
+      "PostgreSQL",
+      "FastAPI",
+      "PHP",
+    ],
+  },
+  {
+    id: "aiml",
+    title: "AI/ML & Data",
+    subtitle: "Interpretable ML pipelines, genomic classifiers & LLM tooling",
+    accent: "amber",
+    items: ["Python", "NumPy", "XGBoost", "SHAP", "Streamlit"],
+  },
+  {
+    id: "3d-motion",
+    title: "3D, Shaders & Motion",
+    subtitle: "Real-time WebGL scenes, GLSL shaders & 60fps scroll choreography",
+    accent: "indigo",
+    items: [
+      "Three.js",
+      "React Three Fiber",
+      "GLSL Shaders",
+      "GSAP",
+      "Lenis",
+      "Framer Motion",
+      "Blender",
+      "SCSS",
+    ],
+  },
+  {
+    id: "languages-cloud",
+    title: "Languages & Cloud",
+    subtitle: "Core DSA languages, version control & edge/cloud deployments",
+    accent: "cyan",
+    items: [
+      "Java",
+      "C",
+      "JavaScript",
+      "TypeScript",
+      "Git",
+      "Vercel",
+      "Cloudflare Pages",
+      "Supabase",
+    ],
+  },
+];
+
+export const PROJECT_CATEGORIES: ProjectCategory[] = [
+  "All",
+  "Full-Stack",
+  "AI-ML",
+  "3D & Hardware",
+];
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    id: "ubo-compliance",
+    step: "01",
+    title: "UBO Compliance & Entity Registry (MVP)",
+    category: "Full-Stack",
+    subtitle: "Software Development Intern Project • Multi-Tenant B2B SaaS",
+    description:
+      "Multi-tenant B2B SaaS platform in SQL integrating GLEIF, SEC EDGAR, and OFAC sanctions data for automated beneficial ownership verification.",
+    impact: "Deployed across Supabase, Vercel & Render with strict tenant isolation.",
+    tech: ["SQL", "PostgreSQL", "Supabase", "Next.js", "Vercel", "Render", "GLEIF / SEC EDGAR / OFAC"],
+    accent: "cyan",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "rnaseq-cancer-predictor",
+    step: "02",
+    title: "RNA-Seq Cancer Subtype Predictor",
+    category: "AI-ML",
+    subtitle: "Oncology AI Engine • TCGA Genomic Classification",
+    description:
+      "Streamlit ML application combining ANOVA SelectKBest feature selection, XGBoost classification, and SHAP TreeExplainer to classify five cancer subtypes from TCGA RNA-Seq data.",
+    impact: "Delivers transparent gene-level explainability for clinical research workflows.",
+    tech: ["Python", "XGBoost", "SHAP", "SelectKBest", "Streamlit", "NumPy"],
+    accent: "amber",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "orbithub-aether",
+    step: "03",
+    title: "OrbitHub / Aether",
+    category: "Full-Stack",
+    subtitle: "Dark Glassmorphic Desktop Utility",
+    description:
+      "Sleek desktop command center tracking Gemini & Claude token quotas across multiple accounts with real-time telemetry and minimal glassmorphic UI.",
+    impact: "Built for multi-account AI workflows with fluid micro-interactions.",
+    tech: ["React", "Tailwind CSS", "Framer Motion", "Electron / Tauri", "TypeScript"],
+    accent: "indigo",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "pinflora",
+    step: "04",
+    title: "PinFlora",
+    category: "Full-Stack",
+    subtitle: "Full-Stack Social Image-Sharing Platform",
+    description:
+      "Pinterest-inspired visual discovery and curation platform featuring authentication, boards, image uploads, and responsive masonry feeds.",
+    impact: "End-to-end MVC architecture with persistent MongoDB collections.",
+    tech: ["Node.js", "Express.js", "MongoDB", "Mongoose", "EJS"],
+    accent: "cyan",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "autonomous-qa-inspector",
+    step: "05",
+    title: "Autonomous QA Inspector",
+    category: "AI-ML",
+    subtitle: "AI-Powered Quality Assurance Platform",
+    description:
+      "Intelligent QA inspection platform pairing a React frontend with FastAPI, PostgreSQL, and the Google Gemini API to automate test analysis and defect triage.",
+    impact: "Production-deployed on Vercel with structured AI diagnostics.",
+    tech: ["React", "FastAPI", "PostgreSQL", "Google Gemini API", "Vercel"],
+    accent: "amber",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "blue-mug-cafe",
+    step: "06",
+    title: "Blue Mug Cafe",
+    category: "3D & Hardware",
+    subtitle: "Dark-Themed 3D Showcase Website",
+    description:
+      "Atmospheric dark-mode 3D web experience crafted for a specialty cafe brand with interactive spatial visuals and edge-fast delivery.",
+    impact: "Deployed globally on Cloudflare Pages edge network.",
+    tech: ["Three.js", "WebGL", "JavaScript", "SCSS", "Cloudflare Pages"],
+    accent: "indigo",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "codealpha-java-suite",
+    step: "07",
+    title: "CodeAlpha Java Suite",
+    category: "Full-Stack",
+    subtitle: "AI Chatbot, Stock Trading & Grade Tracker",
+    description:
+      "Three-application Java engineering suite built during the CodeAlpha internship: an interactive AI Chatbot, a simulated Stock Trading Platform, and a Student Grade Tracker.",
+    impact: "Earned Internship Certificate & Letter of Recommendation (LOR).",
+    tech: ["Java", "OOP", "Data Structures", "Swing / Console UI"],
+    accent: "cyan",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+  {
+    id: "arduino-smart-parking",
+    step: "08",
+    title: "Arduino Uno Smart Car Parking System",
+    category: "3D & Hardware",
+    subtitle: "Embedded IoT Automation System",
+    description:
+      "Real-time smart parking controller integrating 8 IR sensors for slot occupancy detection, an automated servo barrier gate, and a live 16x2 I2C LCD status display.",
+    impact: "End-to-end hardware-software integration with zero-latency gate control.",
+    tech: ["Arduino Uno", "C / C++", "8x IR Sensors", "Servo Motor", "16x2 I2C LCD"],
+    accent: "amber",
+    githubUrl: "https://github.com/aniketpal15",
+  },
+];
+
+export const EXPERIENCES: ExperienceItem[] = [
+  {
+    id: "exp-ubo-intern",
+    step: "01",
+    period: "2026",
+    role: "Software Development Intern",
+    organization: "UBO B2B Compliance SaaS MVP",
+    badge: "Industry Internship",
+    description:
+      "Architected and shipped a multi-tenant B2B compliance and entity registry MVP in SQL integrating global regulatory datasets.",
+    highlights: [
+      "Integrated GLEIF, SEC EDGAR & OFAC pipelines",
+      "Deployed full stack on Supabase, Vercel & Render",
+    ],
+    accent: "cyan",
+  },
+  {
+    id: "exp-codealpha",
+    step: "02",
+    period: "Sep – Oct 2026",
+    role: "Java Programming Intern",
+    organization: "CodeAlpha",
+    badge: "Certificate + LOR",
+    description:
+      "Engineered core Java applications including an AI Chatbot, Stock Trading simulator, and Student Grade Tracker with clean OOP architecture.",
+    highlights: [
+      "Awarded Completion Certificate & Letter of Recommendation",
+      "Delivered 3 production-tested Java modules on schedule",
+    ],
+    accent: "amber",
+  },
+  {
+    id: "exp-wadhwani",
+    step: "03",
+    period: "2026",
+    role: "Venture Founder & Proposer",
+    organization: "Wadhwani Foundation Ignite Venture",
+    badge: "Entrepreneurship",
+    description:
+      "Developed and pitched an autonomous Drone Parcel Delivery Venture Proposal addressing last-mile logistics efficiency.",
+    highlights: [
+      "Structured unit economics, safety & routing feasibility",
+      "Presented under Wadhwani Ignite entrepreneurship track",
+    ],
+    accent: "indigo",
+  },
+  {
+    id: "exp-organizer",
+    step: "04",
+    period: "2026",
+    role: "Event Organizer & Technical Lead",
+    organization: "UEM Kolkata",
+    badge: "Campus Leadership",
+    description:
+      "Organized flagship campus tech and esports competitions including the UEM Kolkata Online Free Fire Tournament & DriveBlaze / Orion Web Dev Challenge.",
+    highlights: [
+      "Led bracket operations, judging workflows & participant outreach",
+      "Coordinated Orion Web Dev Challenge for student builders",
+    ],
+    accent: "cyan",
+  },
+];

@@ -1,21 +1,23 @@
-import { Navbar } from '@/components/Navbar';
-import { HeroSection } from '@/components/HeroSection';
-import { AboutSection } from '@/components/AboutSection';
-import { TechStackSection } from '@/components/TechStackSection';
-import { ProjectsSection } from '@/components/ProjectsSection';
-import { ExperienceSection } from '@/components/ExperienceSection';
-import { ContactSection } from '@/components/ContactSection';
+import DotMatrixBackground from "@/components/DotMatrixBackground";
+import Navbar from "@/components/Navbar";
+import HeroSection from "@/components/HeroSection";
+import AboutBento from "@/components/AboutBento";
+import TechStack from "@/components/TechStack";
+import ProjectsPathway from "@/components/ProjectsPathway";
+import ExperiencePathway from "@/components/ExperiencePathway";
+import ContactSection from "@/components/ContactSection";
 
 export default function HomePage() {
   return (
     <>
+      <DotMatrixBackground />
       <Navbar />
       <main>
         <HeroSection />
-        <AboutSection />
-        <TechStackSection />
-        <ProjectsSection />
-        <ExperienceSection />
+        <AboutBento />
+        <TechStack />
+        <ProjectsPathway />
+        <ExperiencePathway />
         <ContactSection />
       </main>
     </>

@@ -1,15 +1,16 @@
-@use './variables' as *;
+@use "variables" as *;
 
 html,
 body {
-  background: $bg-void;
+  background-color: $bg-void;
   color: $text-primary;
   font-family: $font-sans;
   margin: 0;
   padding: 0;
-  overflow-x: clip;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  selection-background-color: rgba($accent-cyan, 0.25);
 }
 
 *,
@@ -19,7 +20,7 @@ body {
 }
 
 ::selection {
-  background: rgba(0, 240, 255, 0.24);
+  background: rgba($accent-cyan, 0.25);
   color: #ffffff;
 }
 
@@ -33,9 +34,32 @@ button {
   cursor: pointer;
 }
 
-/* Custom ultra-dark scrollbar */
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Lenis Recommended Base */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -44,29 +68,28 @@ button {
 
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.14);
-  border-radius: $radius-pill;
+  border-radius: 999px;
+
+  &:hover {
+    background: rgba($accent-cyan, 0.45);
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.45);
-}
-
-/* Section shared header styling */
+/* Shared Section Header Helpers */
 .section-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   font-family: $font-mono;
   font-size: 0.75rem;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: $accent-cyan;
   margin-bottom: 0.9rem;
 
   &::before {
-    content: '';
-    display: inline-block;
-    width: 1.5rem;
+    content: "";
+    width: 24px;
     height: 1px;
     background: linear-gradient(90deg, $accent-cyan, transparent);
   }
@@ -74,33 +97,20 @@ button {
 
 .section-title {
   font-family: $font-display;
-  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
   font-weight: 800;
-  line-height: 1.04;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   margin: 0 0 1rem;
-  background: linear-gradient(180deg, #ffffff 0%, rgba(244, 244, 248, 0.66) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: $text-primary;
 }
 
 .section-subtitle {
-  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
   line-height: 1.65;
   color: $text-secondary;
-  max-width: 40rem;
+  max-width: 640px;
   margin: 0;
-}
-
-/* Subtle film grain overlay */
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {
