@@ -14,7 +14,7 @@ const CARD_H = 2.5;
 const CARD_RADIUS = 0.11;
 const CARD_DEPTH = 0.046;
 const REST_Y = 0.27;
-const LANYARD_ANCHOR_Y = 2.82;
+const LANYARD_ANCHOR_Y = 3.08;
 const RIBBON_SEGMENTS = 28;
 const RIBBON_HALF_WIDTH = 0.075;
 
@@ -222,7 +222,11 @@ function CardAssembly({
   frontImage,
   backImage,
   onDraggingChange,
-}: LanyardIDCard3DProps & { onDraggingChange: (dragging: boolean) => void }) {
+  onHoverChange,
+}: LanyardIDCard3DProps & {
+  onDraggingChange: (dragging: boolean) => void;
+  onHoverChange: (hovered: boolean) => void;
+}) {
   const cardGroupRef = useRef<THREE.Group>(null);
   const ribbonMeshRef = useRef<THREE.Mesh>(null);
 
@@ -240,6 +244,8 @@ function CardAssembly({
     rz: 0,
     hoverX: 0,
     hoverY: 0,
+    grabLocalX: 0,
+    grabLocalY: 0,
     isHovered: false,
     isDragging: false,
     dragOffsetX: 0,
@@ -365,6 +371,11 @@ function CardAssembly({
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     const p = physics.current;
+    const localHit = cardGroupRef.current
+      ? cardGroupRef.current.worldToLocal(e.point.clone())
+      : new THREE.Vector3(e.point.x - p.x, e.point.y - p.y, 0);
+    p.grabLocalX = THREE.MathUtils.clamp(localHit.x / (CARD_W / 2), -1, 1);
+    p.grabLocalY = THREE.MathUtils.clamp(localHit.y / (CARD_H / 2), -1, 1);
     p.isDragging = true;
     p.pointerDownScreen = { x: e.clientX, y: e.clientY };
     p.dragOffsetX = p.x;
@@ -376,8 +387,8 @@ function CardAssembly({
 
   const handlePointerMoveLocal = (e: ThreeEvent<PointerEvent>) => {
     const p = physics.current;
-    p.hoverX = THREE.MathUtils.clamp(e.point.x / 1.2, -1, 1);
-    p.hoverY = THREE.MathUtils.clamp(e.point.y / 1.5, -1, 1);
+    p.hoverX = THREE.MathUtils.clamp((e.point.x - p.x) / (CARD_W / 2), -1, 1);
+    p.hoverY = THREE.MathUtils.clamp((e.point.y - p.y) / (CARD_H / 2), -1, 1);
   };
 
   useFrame((state, delta) => {
@@ -405,14 +416,25 @@ function CardAssembly({
     p.flipVel += flipForce * dt;
     p.currentFlipY += p.flipVel * dt;
 
-    // 3. Coupled pendulum roll & hover tilt
-    const targetRz = -p.x * 0.24 - p.vx * 0.05 + Math.sin(t * 0.9) * 0.025;
-    const targetRx =
-      (p.isHovered ? -p.hoverY * 0.22 : Math.sin(t * 0.7) * 0.03) +
-      p.vy * 0.04;
+    // 3. Coupled pendulum roll & grab-point tilt
+    // Grabbing bottom (grabLocalY < 0) -> rx > 0 (bottom forward, top back) & bottom leads in XY roll
+    // Grabbing top (grabLocalY > 0) -> rx < 0 (top forward, bottom back) & top leads in XY roll
+    const dragRollFactor = p.isDragging
+      ? THREE.MathUtils.clamp(p.grabLocalY, -1, 1)
+      : 1;
+    const targetRz =
+      -p.x * 0.24 * dragRollFactor - p.vx * 0.05 + Math.sin(t * 0.9) * 0.025;
+    const targetRx = p.isDragging
+      ? -p.grabLocalY * 0.34 - p.vy * 0.04
+      : (p.isHovered ? -p.hoverY * 0.22 : Math.sin(t * 0.7) * 0.03) +
+        p.vy * 0.04;
     const targetRy =
       p.currentFlipY +
-      (p.isHovered ? p.hoverX * 0.28 : Math.cos(t * 0.65) * 0.07) +
+      (p.isDragging
+        ? p.grabLocalX * 0.24
+        : p.isHovered
+          ? p.hoverX * 0.28
+          : Math.cos(t * 0.65) * 0.07) +
       p.vx * 0.04;
 
     p.rx = THREE.MathUtils.lerp(p.rx, targetRx, 0.14);
@@ -496,9 +518,11 @@ function CardAssembly({
         onPointerMove={handlePointerMoveLocal}
         onPointerOver={() => {
           physics.current.isHovered = true;
+          onHoverChange(true);
         }}
         onPointerOut={() => {
           physics.current.isHovered = false;
+          onHoverChange(false);
         }}
       >
         {/* Brushed Gunmetal Clasp & D-Ring */}
@@ -569,6 +593,7 @@ export default function LanyardIDCard3D({
   backImage,
 }: LanyardIDCard3DProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div
@@ -578,7 +603,7 @@ export default function LanyardIDCard3D({
         top: "-7rem",
         left: "-110%",
         position: "absolute",
-        cursor: isDragging ? "grabbing" : "grab",
+        cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
         touchAction: "none",
       }}
       aria-label="Interactive 3D developer ID badge — drag to swing, click to flip"
@@ -608,6 +633,7 @@ export default function LanyardIDCard3D({
             frontImage={frontImage}
             backImage={backImage}
             onDraggingChange={setIsDragging}
+            onHoverChange={setIsHovered}
           />
         </Suspense>
       </Canvas>

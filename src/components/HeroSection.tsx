@@ -207,7 +207,7 @@ export default function HeroSection() {
           />
           <img
             ref={cyberLayerRef}
-            src="/assets/images/optimized/2-cyber.webp"
+            src="/assets/images/optimized/2-hover-2.webp"
             alt=""
             className={styles.cyberPortraitImg}
           />

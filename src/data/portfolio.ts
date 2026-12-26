@@ -331,3 +331,178 @@ export const EXPERIENCES: ExperienceItem[] = [
     accent: "cyan",
   },
 ];
+
+export interface ShowcaseProject {
+  id: string;
+  step: string;
+  title: string;
+  category: string;
+  language: string;
+  description: string;
+  stack: string[];
+  deployUrl: string;
+  githubUrl: string;
+  iframeSupported: boolean;
+  highlights: string[];
+}
+
+export const FEATURED_SHOWCASE_PROJECTS: ShowcaseProject[] = [
+  {
+    id: "ubotrax",
+    step: "01",
+    title: "UBOTRAX",
+    category: "B2B COMPLIANCE SAAS",
+    language: "TypeScript",
+    description:
+      "Multi-tenant Ultimate Beneficial Ownership (UBO) compliance & entity registry platform integrating GLEIF, SEC EDGAR, and OFAC sanctions pipelines.",
+    stack: ["TypeScript", "Next.js", "PostgreSQL", "Supabase", "Vercel"],
+    deployUrl: "https://www.ubotrax.cv/",
+    githubUrl: "https://github.com/aniketpal15/UBO",
+    iframeSupported: true,
+    highlights: [
+      "Real-time GLEIF, SEC EDGAR & OFAC entity resolution",
+      "Multi-tenant compliance dashboard & audit trail",
+    ],
+  },
+  {
+    id: "blue-mug-cafe",
+    step: "02",
+    title: "Blue-Mug-Cafe",
+    category: "DARK 3D HOSPITALITY WEB",
+    language: "JavaScript",
+    description:
+      "Atmospheric dark-mode specialty cafe showcase built with rich interactive motion, custom product storytelling, and edge deployment on Vercel.",
+    stack: ["JavaScript", "Three.js", "GSAP", "CSS3", "Vercel"],
+    deployUrl: "https://blue-mug-cafe.vercel.app/",
+    githubUrl: "https://github.com/aniketpal15/Blue-Mug-Cafe",
+    iframeSupported: false,
+    highlights: [
+      "Interactive dark-roast aesthetic & smooth scroll choreography",
+      "Live production deployment on Vercel (SAMEORIGIN protected)",
+    ],
+  },
+  {
+    id: "photography-portfolio",
+    step: "03",
+    title: "Photography-portfolio",
+    category: "EDITORIAL VISUAL SHOWCASE",
+    language: "HTML",
+    description:
+      "Minimalist high-contrast photography portfolio designed for full-bleed gallery storytelling, responsive grid framing, and instant edge loading.",
+    stack: ["HTML5", "CSS3", "JavaScript", "Vercel"],
+    deployUrl: "https://advphotography.vercel.app/",
+    githubUrl: "https://github.com/aniketpal15/Photography-portfolio",
+    iframeSupported: true,
+    highlights: [
+      "Full-bleed editorial gallery with curated dark contrast",
+      "Zero-bloat static architecture deployed on Vercel",
+    ],
+  },
+  {
+    id: "rna-seq-cancer-predictor",
+    step: "04",
+    title: "RNA-Seq-Cancer-Subtype-Predictor",
+    category: "EXPLAINABLE ONCOLOGY AI",
+    language: "Python",
+    description:
+      "Machine learning oncology engine classifying 5 TCGA cancer subtypes from high-dimensional RNA-Seq gene expression using ANOVA SelectKBest, XGBoost, and SHAP.",
+    stack: ["Python", "XGBoost", "SHAP", "ANOVA SelectKBest", "Streamlit"],
+    deployUrl: "https://oncologyaieng.streamlit.app/",
+    githubUrl:
+      "https://github.com/aniketpal15/RNA-Seq-Cancer-Subtype-Predictor",
+    iframeSupported: true,
+    highlights: [
+      "5-class TCGA cancer subtype classification pipeline",
+      "Per-sample SHAP TreeExplainer biomarker attribution",
+    ],
+  },
+  {
+    id: "weather-vista",
+    step: "05",
+    title: "Weather-Vista",
+    category: "REAL-TIME FORECAST APP",
+    language: "JavaScript",
+    description:
+      "Live atmospheric weather dashboard fetching real-time conditions, multi-city telemetry, humidity/wind metrics, and forecast visuals.",
+    stack: ["JavaScript", "REST APIs", "CSS3", "Vercel"],
+    deployUrl: "https://weather-vista-vert.vercel.app/",
+    githubUrl: "https://github.com/aniketpal15/Weather-Vista",
+    iframeSupported: true,
+    highlights: [
+      "Real-time city search & live atmospheric telemetry",
+      "Clean responsive forecast cards deployed on Vercel",
+    ],
+  },
+  {
+    id: "aichatbot",
+    step: "06",
+    title: "AIChatbot",
+    category: "JAVA NLP CONVERSATION ENGINE",
+    language: "Java",
+    description:
+      "Rule-based & intent-matching Java AI Chatbot built during the CodeAlpha internship with modular OOP response pipelines and interactive console/UI flow.",
+    stack: ["Java", "OOP", "NLP Intent Matching", "Swing / Console"],
+    deployUrl: "https://github.com/aniketpal15/CodeAlpha_AIChatbot",
+    githubUrl: "https://github.com/aniketpal15/CodeAlpha_AIChatbot",
+    iframeSupported: false,
+    highlights: [
+      "Modular Java intent parser & contextual FAQ engine",
+      "Built for CodeAlpha Java Programming Internship (LOR)",
+    ],
+  },
+  {
+    id: "stock-trading-platform",
+    step: "07",
+    title: "StockTradingPlatform",
+    category: "JAVA MARKET SIMULATOR",
+    language: "Java",
+    description:
+      "Simulated stock trading platform in Java supporting live-style market quotes, buy/sell order execution, portfolio valuation, and transaction history.",
+    stack: ["Java", "OOP", "Collections", "Portfolio Ledger"],
+    deployUrl:
+      "https://github.com/aniketpal15/CodeAlpha_StockTradingPlatform",
+    githubUrl:
+      "https://github.com/aniketpal15/CodeAlpha_StockTradingPlatform",
+    iframeSupported: false,
+    highlights: [
+      "Buy/sell order matching & real-time P&L ledger",
+      "Object-oriented market & portfolio state architecture",
+    ],
+  },
+  {
+    id: "student-grade-tracker",
+    step: "08",
+    title: "StudentGradeTracker",
+    category: "JAVA ANALYTICS UTILITY",
+    language: "Java",
+    description:
+      "Academic performance tracker in Java computing GPA/averages, highest/lowest score distributions, and structured student grade summaries.",
+    stack: ["Java", "Data Structures", "OOP", "Analytics"],
+    deployUrl:
+      "https://github.com/aniketpal15/CodeAlpha_StudentGradeTracker",
+    githubUrl:
+      "https://github.com/aniketpal15/CodeAlpha_StudentGradeTracker",
+    iframeSupported: false,
+    highlights: [
+      "Automated score aggregation, min/max & average analytics",
+      "Clean Java CLI & data-structure-driven grade storage",
+    ],
+  },
+  {
+    id: "across-the-street",
+    step: "09",
+    title: "ACROSS THE STREET",
+    category: "RESTAURANT WEB EXPERIENCE",
+    language: "JavaScript",
+    description:
+      "Modern restaurant & dining web application showcasing curated menus, ambiance storytelling, and responsive reservation/order navigation.",
+    stack: ["JavaScript", "HTML5", "CSS3", "Vercel"],
+    deployUrl: "https://restaurant-website-five-mu.vercel.app/",
+    githubUrl: "https://github.com/aniketpal15/Restaurant-Website",
+    iframeSupported: true,
+    highlights: [
+      "Curated menu showcase & responsive hospitality layout",
+      "Fast edge deployment on Vercel",
+    ],
+  },
+];

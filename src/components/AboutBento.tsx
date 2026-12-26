@@ -1,59 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  ArrowUpRight,
-  Code2,
-  Github,
-  GraduationCap,
-  Linkedin,
-  Mail,
-  Phone,
-} from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import styles from "./AboutBento.module.scss";
 
 const LanyardIDCard3D = dynamic(() => import("./LanyardIDCard3D"), {
   ssr: false,
 });
-
-const PROFILE_TABS = [
-  {
-    label: "GitHub",
-    handle: "@aniketpal15",
-    href: PROFILE.contact.github,
-    icon: Github,
-    external: true,
-  },
-  {
-    label: "LinkedIn",
-    handle: "Aniket Pal",
-    href: PROFILE.contact.linkedin,
-    icon: Linkedin,
-    external: true,
-  },
-  {
-    label: "LeetCode",
-    handle: "@Aniketfast",
-    href: PROFILE.contact.leetcode,
-    icon: Code2,
-    external: true,
-  },
-  {
-    label: "Email",
-    handle: PROFILE.contact.email,
-    href: `mailto:${PROFILE.contact.email}`,
-    icon: Mail,
-    external: false,
-  },
-  {
-    label: "Phone",
-    handle: PROFILE.contact.phone,
-    href: PROFILE.contact.phoneHref,
-    icon: Phone,
-    external: false,
-  },
-];
 
 export default function AboutBento() {
   return (
@@ -87,29 +41,6 @@ export default function AboutBento() {
               <span className={styles.certPill}>NPTEL C &amp; Java</span>
               <span className={styles.certPill}>Apna College MERN / SQL</span>
               <span className={styles.certPill}>Google Cloud Arcade</span>
-            </div>
-          </div>
-
-          <div className={styles.tabGroup}>
-            <span className={styles.groupLabel}>Online Profiles &amp; Socials</span>
-            <div className={styles.socialTabs}>
-              {PROFILE_TABS.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <a
-                    key={tab.label}
-                    href={tab.href}
-                    target={tab.external ? "_blank" : undefined}
-                    rel={tab.external ? "noopener noreferrer" : undefined}
-                    className={styles.socialTab}
-                  >
-                    <Icon size={14} aria-hidden="true" />
-                    <span className={styles.socialLabel}>{tab.label}</span>
-                    <span className={styles.socialHandle}>{tab.handle}</span>
-                    <ArrowUpRight size={13} className={styles.tabArrow} aria-hidden="true" />
-                  </a>
-                );
-              })}
             </div>
           </div>
         </div>
