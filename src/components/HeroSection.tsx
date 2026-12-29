@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import SpecularButton from "./SpecularButton";
 import styles from "./HeroSection.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -138,8 +139,8 @@ export default function HeroSection() {
         cyberImg.style.maskImage = "none";
       } else {
         const gradients = trail.map((pt, idx) => {
-          const baseRadius = 155 - idx * 14;
-          const radius = Math.max(24, Math.round(baseRadius * currentStrength));
+          const baseRadius = 125 - idx * 11;
+          const radius = Math.max(18, Math.round(baseRadius * currentStrength));
           const innerAlpha = Math.max(0.35, 1 - idx * 0.09).toFixed(2);
           return `radial-gradient(circle ${radius}px at ${pt.x.toFixed(1)}% ${pt.y.toFixed(1)}%, rgba(0,0,0,${innerAlpha}) 0%, rgba(0,0,0,0.65) 55%, rgba(0,0,0,0) 100%)`;
         });
@@ -241,10 +242,10 @@ export default function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
         >
-          <a href="#projects" className={styles.primaryCta}>
+          <SpecularButton href="#projects" className={styles.primaryCta}>
             <span>Explore Projects</span>
             <ArrowDown size={15} aria-hidden="true" />
-          </a>
+          </SpecularButton>
           <a
             href={PROFILE.contact.github}
             target="_blank"

@@ -76,13 +76,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.5rem 1rem;
-  border-radius: 9999px;
-  background: rgba(14, 14, 24, 0.72);
-  color: $accent-cyan;
-  border: 1px solid rgba($accent-cyan, 0.42);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  padding: 0.52rem 1.05rem;
+  color: #f5f5f5;
   font-size: 0.82rem;
   font-weight: 500;
   transition: background-color 0.15s ease, border-color 0.15s ease;

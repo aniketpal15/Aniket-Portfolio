@@ -54,10 +54,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  transition: opacity 0.25s ease, border-color 0.25s ease,
+    background-color 0.25s ease;
 
   @include respond-below($bp-sm) {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+.itemActive {
+  background: rgba(13, 16, 26, 0.9);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  opacity: 1;
+}
+
+.itemMuted {
+  opacity: 0.56;
+
+  &:hover {
+    opacity: 0.92;
   }
 }
 
@@ -72,7 +89,8 @@
   border: 2px solid #5f5c6e;
 
   &[data-active="true"] {
-    border-color: $accent-cyan;
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
   }
 }
 
@@ -105,6 +123,7 @@
   font-variant-numeric: tabular-nums;
 
   &[data-active="true"] {
-    color: $accent-cyan;
+    color: #ffffff;
+    font-weight: 600;
   }
 }

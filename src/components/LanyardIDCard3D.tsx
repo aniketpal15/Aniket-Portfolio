@@ -14,7 +14,7 @@ const CARD_H = 2.5;
 const CARD_RADIUS = 0.11;
 const CARD_DEPTH = 0.046;
 const REST_Y = 0.7;
-const LANYARD_ANCHOR_Y = 3.08;
+const LANYARD_ANCHOR_Y = 3.62;
 const RIBBON_SEGMENTS = 28;
 const RIBBON_HALF_WIDTH = 0.075;
 
@@ -599,8 +599,8 @@ export default function LanyardIDCard3D({
     <div
       style={{
         width: "320%",
-        height: "calc(100% + 17rem)",
-        top: "-7rem",
+        height: "calc(100% + 19.5rem)",
+        top: "-9.5rem",
         left: "-110%",
         position: "absolute",
         zIndex: 5,

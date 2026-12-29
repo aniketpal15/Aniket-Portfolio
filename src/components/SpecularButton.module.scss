@@ -1,0 +1,83 @@
+.specular {
+  --radius: 18px;
+  --tint: #ffffff;
+  --tint-op: 0.04;
+  --text-color: #f5f5f5;
+  --line-color: #ffffff;
+  --base-color: #525252;
+  --shine-size: 10%;
+  --shine-fade: 34%;
+  --thickness: 1.2px;
+  --glow: 1;
+  --angle: 35deg;
+  --sx: 25%;
+  --sy: 20%;
+  --sop: 0.35;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, var(--tint-op));
+  color: var(--text-color);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: none;
+  overflow: visible;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.rim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: var(--thickness);
+  background:
+    conic-gradient(
+      from var(--angle),
+      var(--line-color) 0%,
+      var(--line-color) var(--shine-size),
+      transparent var(--shine-fade),
+      transparent calc(100% - var(--shine-fade)),
+      var(--line-color) 100%
+    ),
+    var(--base-color);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: calc(0.45 + var(--sop) * 0.55);
+  pointer-events: none;
+}
+
+.glowLayer {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    90px circle at var(--sx) var(--sy),
+    rgba(255, 255, 255, calc(0.18 * var(--glow) * var(--sop))),
+    transparent 72%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}

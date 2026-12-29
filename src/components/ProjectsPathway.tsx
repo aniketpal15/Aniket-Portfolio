@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
-  Check,
   ChevronDown,
   ChevronUp,
   Github,
@@ -14,6 +12,8 @@ import {
   FEATURED_SHOWCASE_PROJECTS,
   type ShowcaseProject,
 } from "@/data/portfolio";
+import SpecularButton from "./SpecularButton";
+import SpotlightCard from "./SpotlightCard";
 import styles from "./ProjectsPathway.module.scss";
 
 function getEmbedUrl(project: ShowcaseProject): string {
@@ -25,7 +25,7 @@ function getEmbedUrl(project: ShowcaseProject): string {
 
 export default function ProjectsPathway() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const leftRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const wheelLockRef = useRef(0);
@@ -35,11 +35,11 @@ export default function ProjectsPathway() {
   const activeProject = FEATURED_SHOWCASE_PROJECTS[activeIndex];
 
   const scrollToProject = (index: number) => {
-    const clamped = Math.max(0, Math.min(total - 1, index));
-    activeIndexRef.current = clamped;
-    setActiveIndex(clamped);
+    const wrapped = ((index % total) + total) % total;
+    activeIndexRef.current = wrapped;
+    setActiveIndex(wrapped);
     const track = trackRef.current;
-    const card = cardRefs.current[clamped];
+    const card = cardRefs.current[wrapped];
     if (track && card) {
       const targetTop =
         card.offsetTop - track.clientHeight / 2 + card.offsetHeight / 2;
@@ -47,19 +47,15 @@ export default function ProjectsPathway() {
     }
   };
 
-  // Wheel scrolling ONLY when cursor is over the left Featured Projects column
+  // Wheel scrolling ONLY when cursor is over the left project index list
   useEffect(() => {
-    const leftEl = leftRef.current;
-    if (!leftEl) return;
+    const railEl = railRef.current;
+    if (!railEl) return;
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 4) return;
       const dir = e.deltaY > 0 ? 1 : -1;
       const current = activeIndexRef.current;
-      const next = current + dir;
-
-      // Let page scroll naturally at boundaries
-      if (next < 0 || next >= total) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -67,11 +63,11 @@ export default function ProjectsPathway() {
       const now = Date.now();
       if (now - wheelLockRef.current < 190) return;
       wheelLockRef.current = now;
-      scrollToProject(next);
+      scrollToProject(current + dir);
     };
 
-    leftEl.addEventListener("wheel", onWheel, { passive: false });
-    return () => leftEl.removeEventListener("wheel", onWheel);
+    railEl.addEventListener("wheel", onWheel, { passive: false });
+    return () => railEl.removeEventListener("wheel", onWheel);
   }, [total]);
 
   // Keep continuous 3D perspective depth synced as rightTrack scrolls programmatically
@@ -113,7 +109,7 @@ export default function ProjectsPathway() {
     <section id="projects" className={styles.section}>
       <div className={styles.splitGrid}>
         {/* Left: Featured Projects Header & Curved Circular Index Rail */}
-        <div ref={leftRef} className={styles.leftColumn}>
+        <div className={styles.leftColumn}>
           <div className={styles.leftHeader}>
             <h2 className={styles.title}>Featured Projects</h2>
             <p className={styles.subtitle}>
@@ -127,7 +123,6 @@ export default function ProjectsPathway() {
                 <button
                   type="button"
                   onClick={() => scrollToProject(activeIndex - 1)}
-                  disabled={activeIndex === 0}
                   aria-label="Previous project"
                   className={styles.stepBtn}
                 >
@@ -136,7 +131,6 @@ export default function ProjectsPathway() {
                 <button
                   type="button"
                   onClick={() => scrollToProject(activeIndex + 1)}
-                  disabled={activeIndex === total - 1}
                   aria-label="Next project"
                   className={styles.stepBtn}
                 >
@@ -147,6 +141,7 @@ export default function ProjectsPathway() {
           </div>
 
           <nav
+            ref={railRef}
             className={styles.indexRail}
             aria-label="Featured projects index"
           >
@@ -162,7 +157,20 @@ export default function ProjectsPathway() {
                 ? 1
                 : Math.max(0.14, 0.88 - dist * 0.19);
 
-              return (
+              return isCurrent ? (
+                <SpecularButton
+                  key={project.id}
+                  onClick={() => scrollToProject(index)}
+                  style={{
+                    transform: `translateX(${arcX}px) scale(${arcScale})`,
+                    opacity: arcOpacity,
+                  }}
+                  className={`${styles.railItem} ${styles.railItemActive}`}
+                >
+                  <span className={styles.railIcon}>{project.step}</span>
+                  <span className={styles.railTitle}>{project.title}</span>
+                </SpecularButton>
+              ) : (
                 <button
                   key={project.id}
                   type="button"
@@ -172,35 +180,11 @@ export default function ProjectsPathway() {
                     opacity: arcOpacity,
                   }}
                   className={`${styles.railItem} ${
-                    isCurrent
-                      ? styles.railItemActive
-                      : isPast
-                        ? styles.railItemPast
-                        : styles.railItemFuture
+                    isPast ? styles.railItemPast : styles.railItemFuture
                   }`}
                 >
-                  {isCurrent ? (
-                    <>
-                      <span className={styles.railTitle}>{project.title}</span>
-                      <span className={styles.railTag}>
-                        {project.deployUrl.includes("github.com")
-                          ? "GitHub Repo"
-                          : "Live Demo"}
-                      </span>
-                      <ArrowRight size={14} className={styles.railArrow} />
-                    </>
-                  ) : (
-                    <>
-                      <span className={styles.railIcon}>
-                        {isPast ? (
-                          <Check size={13} />
-                        ) : (
-                          <span>{project.step}</span>
-                        )}
-                      </span>
-                      <span className={styles.railTitle}>{project.title}</span>
-                    </>
-                  )}
+                  <span className={styles.railIcon}>{project.step}</span>
+                  <span className={styles.railTitle}>{project.title}</span>
                 </button>
               );
             })}
@@ -229,12 +213,24 @@ export default function ProjectsPathway() {
               const nearActive = Math.abs(index - activeIndex) <= 2;
 
               return (
-                <article
+                <SpotlightCard
                   key={project.id}
-                  ref={(el) => {
+                  innerRef={(el) => {
                     cardRefs.current[index] = el;
                   }}
                   onClick={() => scrollToProject(index)}
+                  theme="dark"
+                  spotlightColor="#ffffff"
+                  intensity={0.18}
+                  spotlightSize={165}
+                  softness={0.8}
+                  shape="circle"
+                  borderGlow={0.72}
+                  proximity={80}
+                  smoothing={0.3}
+                  grain={0}
+                  ambient={false}
+                  flare
                   className={`${styles.folderCard} ${
                     isActive ? styles.folderCardActive : ""
                   }`}
@@ -303,7 +299,7 @@ export default function ProjectsPathway() {
                       </a>
                     </div>
                   </div>
-                </article>
+                </SpotlightCard>
               );
             })}
           </div>

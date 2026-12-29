@@ -1,5 +1,6 @@
 "use client";
 
+import SpotlightCard from "./SpotlightCard";
 import styles from "./ExperiencePathway.module.scss";
 
 const MILESTONES = [
@@ -38,7 +39,24 @@ export default function ExperiencePathway() {
 
       <div className={styles.timeline}>
         {MILESTONES.map((item) => (
-          <div key={item.title} className={styles.item}>
+          <SpotlightCard
+            key={item.title}
+            theme="dark"
+            spotlightColor="#ffffff"
+            intensity={0.22}
+            spotlightSize={145}
+            softness={0.8}
+            shape="circle"
+            borderGlow={0.78}
+            proximity={80}
+            smoothing={0.3}
+            grain={0}
+            ambient={false}
+            flare
+            className={`${styles.item} ${
+              item.active ? styles.itemActive : styles.itemMuted
+            }`}
+          >
             <span
               className={styles.dot}
               data-active={item.active}
@@ -51,7 +69,7 @@ export default function ExperiencePathway() {
             <span className={styles.period} data-active={item.active}>
               {item.period}
             </span>
-          </div>
+          </SpotlightCard>
         ))}
       </div>
     </section>

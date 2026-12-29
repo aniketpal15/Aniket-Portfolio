@@ -21,7 +21,7 @@ export default function DotMatrixBackground() {
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const spacing = 26;
-    const radius = 260;
+    const radius = 185;
     const lerpFactor = 0.14;
 
     const target = { x: width * 0.5, y: height * 0.35 };

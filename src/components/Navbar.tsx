@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, Menu, X } from "lucide-react";
+import SpecularButton from "./SpecularButton";
 import styles from "./Navbar.module.scss";
 
 const NAV_ITEMS = [
@@ -33,10 +34,10 @@ export default function Navbar() {
           </nav>
 
           <div className={styles.rightActions}>
-            <a href="#contact" className={styles.ctaBtn}>
+            <SpecularButton href="#contact" className={styles.ctaBtn}>
               <FileText size={15} />
               <span>Resume</span>
-            </a>
+            </SpecularButton>
 
             <button
               type="button"
@@ -70,14 +71,14 @@ export default function Navbar() {
                 {item.label}
               </a>
             ))}
-            <a
+            <SpecularButton
               href="#contact"
               className={styles.mobileCta}
               onClick={() => setOpen(false)}
             >
               <FileText size={16} />
               <span>Resume</span>
-            </a>
+            </SpecularButton>
           </motion.div>
         )}
       </AnimatePresence>

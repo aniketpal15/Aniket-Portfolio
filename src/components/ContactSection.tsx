@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { Mail, Send } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import SpotlightCard from "./SpotlightCard";
 import styles from "./ContactSection.module.scss";
 
 export default function ContactSection() {
@@ -51,7 +52,21 @@ export default function ContactSection() {
 
   return (
     <footer id="contact" className={styles.footer}>
-      <div className={styles.card}>
+      <SpotlightCard
+        theme="dark"
+        spotlightColor="#ffffff"
+        intensity={0.11}
+        spotlightSize={145}
+        softness={0.8}
+        shape="circle"
+        borderGlow={0.45}
+        proximity={80}
+        smoothing={0.3}
+        grain={0}
+        ambient={false}
+        flare
+        className={styles.card}
+      >
         <div className={styles.head}>
           <h2 className={styles.title}>Let&apos;s Build Together</h2>
           <p className={styles.subtitle}>
@@ -124,7 +139,7 @@ export default function ContactSection() {
             </button>
           </div>
         </form>
-      </div>
+      </SpotlightCard>
 
       <div className={styles.directBar}>
         <a href={`mailto:${PROFILE.contact.email}`}>{PROFILE.contact.email}</a>

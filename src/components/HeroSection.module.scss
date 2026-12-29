@@ -246,9 +246,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.95rem 1.65rem;
-  border-radius: 9999px;
-  background: #ffffff;
-  color: #030306;
+  color: #f5f5f5;
   font-weight: 600;
   font-size: 0.88rem;
   transition: transform 0.15s ease;
@@ -263,19 +261,24 @@
 }
 
 .secondaryCta {
-  @include glass-panel(9999px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   padding: 0.95rem 1.65rem;
-  color: $text-primary;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #030306;
   font-weight: 600;
   font-size: 0.88rem;
+  transition: transform 0.15s ease;
 
   &:hover {
-    border-color: rgba($accent-cyan, 0.5);
-    color: $accent-cyan;
+    transform: scale(1.02);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }
 

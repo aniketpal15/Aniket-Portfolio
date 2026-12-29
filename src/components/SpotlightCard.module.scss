@@ -1,0 +1,66 @@
+.card {
+  --spot-color: #ffffff;
+  --spot-intensity: 0.15;
+  --spot-size: 240px;
+  --spot-stop: 78%;
+  --border-glow: 0.6;
+  --mx: 50%;
+  --my: 50%;
+  --mop: 0;
+
+  position: relative;
+  transform: translateZ(0);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.surfaceGlow {
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(
+    var(--spot-size) circle at var(--mx) var(--my),
+    rgba(255, 255, 255, calc(var(--spot-intensity) * var(--mop))),
+    transparent var(--spot-stop)
+  );
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.flareGlow {
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(
+    calc(var(--spot-size) * 0.45) circle at var(--mx) var(--my),
+    rgba(255, 255, 255, calc(var(--spot-intensity) * 0.72 * var(--mop))),
+    transparent 70%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+.borderSpotlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    calc(var(--spot-size) * 0.9) circle at var(--mx) var(--my),
+    rgba(255, 255, 255, calc(var(--border-glow) * var(--mop))),
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
