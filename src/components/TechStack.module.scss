@@ -3,9 +3,10 @@
 
 .section {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1480px;
   margin-inline: auto;
-  padding: 7rem clamp(1.25rem, 4vw, 2rem) 3.5rem;
+  padding: 1.5rem clamp(1.5rem, 4.5vw, 4.5rem) 13rem;
+  scroll-margin-top: 2.25rem;
   position: relative;
   z-index: $z-content;
 }
@@ -13,8 +14,8 @@
 .header {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 2rem;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
 }
 
 .eyebrow {
@@ -28,71 +29,282 @@
 
 .title {
   font-family: $font-display;
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.18;
   letter-spacing: -0.02em;
   color: $text-primary;
   margin: 0;
 }
 
-.grid {
+.titleMuted {
+  font-weight: 500;
+  color: $text-secondary;
+}
+
+.stage {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) 440px minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 440px;
+  position: relative;
 
   @include respond-below($bp-lg) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: none;
+  }
+}
+
+.cluster {
+  position: relative;
+  height: 440px;
+}
+
+.toolNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    .toolLabel {
+      color: $text-primary;
+    }
+  }
+}
+
+.toolNodeActive {
+  z-index: 25;
+
+  .toolLabel {
+    color: $accent-cyan;
+  }
+}
+
+.toolPopDetail {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  font-family: $font-sans;
+  font-size: 0.75rem;
+  line-height: 1.38;
+  color: $text-primary;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(3, 3, 6, 0.96),
+    0 0 18px rgba(3, 3, 6, 0.9);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.toolPopAbove {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.toolPopLeft {
+  left: 0;
+  transform: none;
+  text-align: left;
+}
+
+.toolPopRight {
+  left: auto;
+  right: 0;
+  transform: none;
+  text-align: right;
+}
+
+.toolIconBox {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(16, 19, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.toolLabel {
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: $text-secondary;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.dialWrap {
+  position: relative;
+  width: 440px;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes dialSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dialSvgSpinning {
+  animation: dialSpin 50s linear infinite;
+}
+
+.dialCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dialCount {
+  font-family: $font-display;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: $text-primary;
+}
+
+.dialSub {
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: $text-secondary;
+  margin-top: 0.2rem;
+}
+
+.mobileGrid {
+  display: none;
+
+  @include respond-below($bp-lg) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
   }
 
   @include respond-below($bp-sm) {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.panel {
-  @include glass-panel(24px);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  height: 100%;
-}
-
-.panelHead {
+.mobileNode {
+  @include glass-panel(12px);
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  border-bottom: 1px solid rgba(48, 47, 62, 0.5);
-  padding-bottom: 1rem;
-
-  svg {
-    color: $accent-cyan;
-    flex-shrink: 0;
-  }
-
-  h3 {
-    font-family: $font-display;
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin: 0;
-    color: $text-primary;
-  }
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.pill {
-  padding: 0.32rem 0.9rem;
-  border-radius: 9999px;
-  background: #151524;
-  border: 1px solid rgba(48, 47, 62, 0.7);
+  padding: 0.65rem 0.8rem;
   font-family: $font-mono;
   font-size: 0.74rem;
+  color: $text-secondary;
+  cursor: pointer;
+}
+
+.mobileNodeActive {
+  border-color: rgba($accent-cyan, 0.5);
   color: $text-primary;
+  background: rgba($accent-cyan, 0.08);
+}
+
+.spotlightCard {
+  @include glass-panel(16px);
+  margin-top: 2.25rem;
+  padding: 1rem 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-color: rgba($accent-cyan, 0.22);
+  background: rgba(11, 14, 24, 0.85);
+
+  @include respond-below($bp-md) {
+    flex-wrap: wrap;
+  }
+}
+
+.spotlightIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.spotlightBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.spotlightMeta {
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: $accent-cyan;
+  text-transform: uppercase;
+}
+
+.spotlightRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.spotlightName {
+  font-family: $font-display;
+  font-size: 1.05rem;
+  color: $text-primary;
+}
+
+.spotlightDesc {
+  font-size: 0.86rem;
+  color: $text-secondary;
+}
+
+.spotlightHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  color: $text-muted;
+  white-space: nowrap;
+
+  @include respond-below($bp-md) {
+    display: none;
+  }
 }

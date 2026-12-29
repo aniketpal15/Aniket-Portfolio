@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { GraduationCap } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import styles from "./AboutBento.module.scss";
 
@@ -15,13 +14,11 @@ export default function AboutBento() {
       <div className={styles.grid}>
         <div className={styles.bioColumn}>
           <div className={styles.header}>
-            <span className={styles.eyebrow}>01 // RECRUITER SNAPSHOT</span>
             <h2 className={styles.title}>Engineering Profile</h2>
           </div>
 
           <div className={styles.eduTabBar}>
             <span className={styles.eduTab}>
-              <GraduationCap size={15} aria-hidden="true" />
               <span>B.Tech CSE (Networks) • Class of 2029</span>
             </span>
             <span className={styles.uemBadge}>UEM KOLKATA</span>

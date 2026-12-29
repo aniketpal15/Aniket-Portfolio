@@ -33,7 +33,6 @@ export default function ExperiencePathway() {
   return (
     <section id="experience" className={styles.section}>
       <div className={styles.header}>
-        <span className={styles.eyebrow}>04 // TRACK RECORD</span>
         <h2 className={styles.title}>Experience &amp; Milestones</h2>
       </div>
 

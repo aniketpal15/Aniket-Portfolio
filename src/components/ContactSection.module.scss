@@ -5,7 +5,8 @@
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  padding: 5rem clamp(1.25rem, 4vw, 2rem) 7rem;
+  padding: 2rem clamp(1.25rem, 4vw, 2rem) 5rem;
+  scroll-margin-top: 2.5rem;
   position: relative;
   z-index: $z-content;
 }

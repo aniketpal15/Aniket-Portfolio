@@ -53,7 +53,6 @@ export default function ContactSection() {
     <footer id="contact" className={styles.footer}>
       <div className={styles.card}>
         <div className={styles.head}>
-          <span className={styles.eyebrow}>05 // INITIATE CONTACT</span>
           <h2 className={styles.title}>Let&apos;s Build Together</h2>
           <p className={styles.subtitle}>
             Open for software engineering internships, AI/ML collaborations, and

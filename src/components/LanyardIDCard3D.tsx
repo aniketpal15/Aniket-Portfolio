@@ -13,7 +13,7 @@ const CARD_W = 1.761;
 const CARD_H = 2.5;
 const CARD_RADIUS = 0.11;
 const CARD_DEPTH = 0.046;
-const REST_Y = 0.27;
+const REST_Y = 0.7;
 const LANYARD_ANCHOR_Y = 3.08;
 const RIBBON_SEGMENTS = 28;
 const RIBBON_HALF_WIDTH = 0.075;
@@ -340,7 +340,7 @@ function CardAssembly({
       const dx = (e.clientX - p.pointerDownScreen.x) / 145;
       const dy = -(e.clientY - p.pointerDownScreen.y) / 145;
       p.targetX = THREE.MathUtils.clamp(p.dragOffsetX + dx, -2.8, 2.2);
-      p.targetY = THREE.MathUtils.clamp(p.dragOffsetY + dy, -1.45, 1.35);
+      p.targetY = THREE.MathUtils.clamp(p.dragOffsetY + dy, -1.45, 1.65);
     };
 
     const handlePointerUp = (e: PointerEvent) => {
@@ -603,6 +603,7 @@ export default function LanyardIDCard3D({
         top: "-7rem",
         left: "-110%",
         position: "absolute",
+        zIndex: 5,
         cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
         touchAction: "none",
       }}

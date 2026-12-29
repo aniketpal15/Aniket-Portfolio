@@ -35,7 +35,7 @@ export default function Navbar() {
           <div className={styles.rightActions}>
             <a href="#contact" className={styles.ctaBtn}>
               <FileText size={15} />
-              <span>Hire / Resume</span>
+              <span>Resume</span>
             </a>
 
             <button
@@ -76,7 +76,7 @@ export default function Navbar() {
               onClick={() => setOpen(false)}
             >
               <FileText size={16} />
-              <span>Hire / Resume</span>
+              <span>Resume</span>
             </a>
           </motion.div>
         )}
