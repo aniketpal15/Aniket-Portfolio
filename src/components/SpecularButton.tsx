@@ -6,6 +6,7 @@ import styles from "./SpecularButton.module.scss";
 interface SpecularButtonProps {
   children: ReactNode;
   href?: string;
+  download?: boolean | string;
   target?: string;
   rel?: string;
   onClick?: () => void;
@@ -32,6 +33,7 @@ interface SpecularButtonProps {
 export default function SpecularButton({
   children,
   href,
+  download,
   target,
   rel,
   onClick,
@@ -114,6 +116,7 @@ export default function SpecularButton({
           ref.current = node;
         }}
         href={href}
+        download={download}
         target={target}
         rel={rel}
         onClick={onClick}

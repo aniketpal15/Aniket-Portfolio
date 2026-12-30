@@ -343,6 +343,7 @@ export interface ShowcaseProject {
   deployUrl: string;
   githubUrl: string;
   iframeSupported: boolean;
+  previewImage?: string;
   highlights: string[];
 }
 
@@ -358,7 +359,8 @@ export const FEATURED_SHOWCASE_PROJECTS: ShowcaseProject[] = [
     stack: ["TypeScript", "Next.js", "PostgreSQL", "Supabase", "Vercel"],
     deployUrl: "https://www.ubotrax.cv/",
     githubUrl: "https://github.com/aniketpal15/UBO",
-    iframeSupported: true,
+    iframeSupported: false,
+    previewImage: "/assets/images/optimized/ubotrax-preview.webp",
     highlights: [
       "Real-time GLEIF, SEC EDGAR & OFAC entity resolution",
       "Multi-tenant compliance dashboard & audit trail",
@@ -376,6 +378,7 @@ export const FEATURED_SHOWCASE_PROJECTS: ShowcaseProject[] = [
     deployUrl: "https://blue-mug-cafe.vercel.app/",
     githubUrl: "https://github.com/aniketpal15/Blue-Mug-Cafe",
     iframeSupported: false,
+    previewImage: "/assets/images/optimized/blue-mug-cafe-preview.webp",
     highlights: [
       "Interactive dark-roast aesthetic & smooth scroll choreography",
       "Live production deployment on Vercel (SAMEORIGIN protected)",

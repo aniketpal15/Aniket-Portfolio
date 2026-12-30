@@ -247,6 +247,28 @@ export default function ProjectsPathway() {
                           sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                         />
                       </div>
+                    ) : project.previewImage ? (
+                      <a
+                        href={project.deployUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className={styles.iframeWrap}
+                        aria-label={`Open ${project.title} live deployment`}
+                      >
+                        <img
+                          src={project.previewImage}
+                          alt={`${project.title} live preview`}
+                          loading="lazy"
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            objectPosition: "top center",
+                            display: "block",
+                          }}
+                        />
+                      </a>
                     ) : (
                       <div className={styles.visualFallback}>
                         <div className={styles.fallbackTitle}>

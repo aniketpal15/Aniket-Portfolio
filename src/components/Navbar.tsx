@@ -34,7 +34,12 @@ export default function Navbar() {
           </nav>
 
           <div className={styles.rightActions}>
-            <SpecularButton href="#contact" className={styles.ctaBtn}>
+            <SpecularButton
+              href="/Aniket_Pal_Resume.pdf"
+              download="Aniket_Pal_Resume.pdf"
+              className={styles.ctaBtn}
+              aria-label="Download Aniket Pal resume"
+            >
               <FileText size={15} />
               <span>Resume</span>
             </SpecularButton>
@@ -72,9 +77,11 @@ export default function Navbar() {
               </a>
             ))}
             <SpecularButton
-              href="#contact"
+              href="/Aniket_Pal_Resume.pdf"
+              download="Aniket_Pal_Resume.pdf"
               className={styles.mobileCta}
               onClick={() => setOpen(false)}
+              aria-label="Download Aniket Pal resume"
             >
               <FileText size={16} />
               <span>Resume</span>
