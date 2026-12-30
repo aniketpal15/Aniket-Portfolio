@@ -17,7 +17,7 @@ const CARD_DEPTH = 0.046;
 // Lower the resting card so its top aligns with the education badge midpoint.
 // The fixed anchor leaves a longer visible strap above the card.
 const REST_Y = 0.05;
-const LANYARD_ANCHOR_Y = 3.62;
+const LANYARD_ANCHOR_Y = 3.05;
 const RIBBON_SEGMENTS = 28;
 const RIBBON_HALF_WIDTH = 0.075;
 
@@ -656,8 +656,8 @@ export default function LanyardIDCard3D({
       ref={cardRootRef}
       style={{
         width: "320%",
-        height: "calc(100% + 19.5rem)",
-        top: "-9.5rem",
+        height: "calc(100% + 17rem)",
+        top: "-7rem",
         left: "-110%",
         position: "absolute",
         zIndex: 5,

@@ -2,28 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  Atom,
-  Box,
-  BrainCircuit,
-  Cloud,
-  Code,
-  Cpu,
-  Database,
-  FileCode2,
-  Flame,
-  GitBranch,
-  Globe,
-  Layers,
-  Palette,
-  Server,
-  Sparkles,
-  Terminal,
-  Triangle,
-  Wind,
-  Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import styles from "./TechStack.module.scss";
 
 interface ToolNode {
@@ -31,7 +9,7 @@ interface ToolNode {
   name: string;
   detail: string;
   accent: string;
-  icon: LucideIcon;
+  logo: string;
   side: "left" | "right";
   x: number;
   y: number;
@@ -44,160 +22,160 @@ const TOOLKIT: ToolNode[] = [
     name: "Next.js",
     detail: "App Router SSR, API routes & edge-optimized TypeScript web apps.",
     accent: "#ffffff",
-    icon: Layers,
+    logo: "/tech/nextjs.svg",
     side: "left",
-    x: 14,
-    y: 9,
+    x: 11,
+    y: 12,
   },
   {
     id: "react",
     name: "React",
     detail: "Composable UI systems, concurrent rendering & interactive 3D hooks.",
     accent: "#38bdf8",
-    icon: Atom,
+    logo: "/tech/react.svg",
     side: "left",
-    x: 39,
-    y: 13,
+    x: 34,
+    y: 7,
   },
   {
     id: "nodejs",
     name: "Node.js",
     detail: "Event-driven REST APIs, auth pipelines & scalable backend services.",
     accent: "#4ade80",
-    icon: Server,
+    logo: "/tech/nodejs.svg",
     side: "left",
-    x: 64,
-    y: 8,
+    x: 59,
+    y: 15,
   },
   {
     id: "express",
     name: "Express.js",
     detail: "Modular routing, middleware pipelines & full-stack MERN backends.",
     accent: "#cbd5e1",
-    icon: Server,
+    logo: "/tech/express.svg",
     side: "left",
-    x: 88,
-    y: 15,
+    x: 84,
+    y: 9,
   },
   {
     id: "mongodb",
     name: "MongoDB",
     detail: "NoSQL document modeling & aggregation pipelines for web apps.",
     accent: "#22c55e",
-    icon: Database,
+    logo: "/tech/mongodb.svg",
     side: "left",
-    x: 13,
-    y: 33,
+    x: 20,
+    y: 31,
   },
   {
     id: "mongoose",
     name: "Mongoose",
     detail: "Typed ODM schemas, hooks & validation for PinFlora & MERN apps.",
     accent: "#f87171",
-    icon: Database,
+    logo: "/tech/mongoose.svg",
     side: "left",
-    x: 38,
-    y: 37,
+    x: 45,
+    y: 27,
   },
   {
     id: "ejs",
     name: "EJS",
     detail: "Server-rendered expressive templates & dynamic SSR views.",
     accent: "#fbbf24",
-    icon: Code,
+    logo: "/tech/ejs.svg",
     side: "left",
-    x: 63,
-    y: 32,
+    x: 72,
+    y: 36,
   },
   {
     id: "sql",
     name: "SQL",
     detail: "Relational schema design, joins, indexing & compliance queries.",
     accent: "#60a5fa",
-    icon: Database,
+    logo: "/tech/sql.svg",
     side: "left",
-    x: 87,
-    y: 38,
+    x: 91,
+    y: 28,
   },
   {
     id: "postgres",
     name: "PostgreSQL",
     detail: "Multi-tenant RLS relational modeling for UBOTRAX compliance.",
     accent: "#60a5fa",
-    icon: Database,
+    logo: "/tech/postgres.svg",
     side: "left",
-    x: 14,
-    y: 57,
+    x: 10,
+    y: 54,
   },
   {
     id: "fastapi",
     name: "FastAPI",
     detail: "High-throughput async Python APIs & Zod/Pydantic validation.",
     accent: "#2dd4bf",
-    icon: Zap,
+    logo: "/tech/fastapi.svg",
     side: "left",
-    x: 39,
-    y: 62,
+    x: 33,
+    y: 59,
   },
   {
     id: "php",
     name: "PHP",
     detail: "Server-side web scripting & relational database integrations.",
     accent: "#818cf8",
-    icon: Code,
+    logo: "/tech/php.svg",
     side: "left",
-    x: 64,
-    y: 57,
+    x: 57,
+    y: 51,
   },
   {
     id: "python",
     name: "Python",
     detail: "ML data pipelines, FastAPI backends & scientific computing.",
     accent: "#f59e0b",
-    icon: Terminal,
+    logo: "/tech/python.svg",
     side: "left",
-    x: 88,
-    y: 63,
+    x: 82,
+    y: 60,
   },
   {
     id: "numpy",
     name: "NumPy",
     detail: "Vectorized numerical arrays & statistical RNA-Seq feature prep.",
     accent: "#38bdf8",
-    icon: BrainCircuit,
+    logo: "/tech/numpy.svg",
     side: "left",
-    x: 15,
-    y: 83,
+    x: 17,
+    y: 81,
   },
   {
     id: "xgboost",
     name: "XGBoost",
     detail: "Gradient-boosted multi-class classifiers for TCGA genomics.",
     accent: "#f97316",
-    icon: BrainCircuit,
+    logo: "/tech/xgboost.png",
     side: "left",
-    x: 40,
-    y: 87,
+    x: 42,
+    y: 88,
   },
   {
     id: "shap",
     name: "SHAP",
     detail: "TreeExplainer biomarker attribution & transparent ML diagnostics.",
     accent: "#a78bfa",
-    icon: Sparkles,
+    logo: "/tech/shap.png",
     side: "left",
-    x: 64,
-    y: 82,
+    x: 66,
+    y: 78,
   },
   {
     id: "streamlit",
     name: "Streamlit",
     detail: "Interactive oncology & ML prediction web apps deployed live.",
     accent: "#fb7185",
-    icon: Globe,
+    logo: "/tech/streamlit.svg",
     side: "left",
-    x: 87,
-    y: 87,
+    x: 89,
+    y: 86,
   },
 
   // Right Cluster (16 tools — 3D, Shaders, Motion, Languages & Cloud)
@@ -206,159 +184,159 @@ const TOOLKIT: ToolNode[] = [
     name: "Three.js",
     detail: "Real-time WebGL scenes, custom geometries & physics rigs.",
     accent: "#00f0ff",
-    icon: Box,
+    logo: "/tech/threejs.svg",
     side: "right",
-    x: 13,
-    y: 9,
+    x: 15,
+    y: 8,
   },
   {
     id: "r3f",
     name: "React Three Fiber",
     detail: "Declarative React 3D scenes & interactive lanyard physics.",
     accent: "#38bdf8",
-    icon: Box,
+    logo: "/tech/r3f.svg",
     side: "right",
-    x: 38,
-    y: 14,
+    x: 41,
+    y: 16,
   },
   {
     id: "glsl",
     name: "GLSL Shaders",
     detail: "Custom GPU fragment shaders, rim lighting & procedural effects.",
     accent: "#818cf8",
-    icon: Flame,
+    logo: "/tech/glsl.svg",
     side: "right",
-    x: 63,
-    y: 8,
+    x: 67,
+    y: 9,
   },
   {
     id: "gsap",
     name: "GSAP",
     detail: "ScrollTrigger choreography & 60fps timeline storytelling.",
     accent: "#4ade80",
-    icon: Wind,
+    logo: "/tech/gsap.svg",
     side: "right",
-    x: 87,
-    y: 13,
+    x: 90,
+    y: 18,
   },
   {
     id: "lenis",
     name: "Lenis",
     detail: "Silky inertia smooth scrolling synced with GSAP ScrollTrigger.",
     accent: "#a78bfa",
-    icon: Wind,
+    logo: "/tech/lenis.png",
     side: "right",
-    x: 12,
-    y: 33,
+    x: 11,
+    y: 32,
   },
   {
     id: "framer",
     name: "Framer Motion",
     detail: "Spring physics, layout transitions & magnetic micro-interactions.",
     accent: "#e879f9",
-    icon: Sparkles,
+    logo: "/tech/framer.svg",
     side: "right",
-    x: 37,
-    y: 38,
+    x: 36,
+    y: 40,
   },
   {
     id: "blender",
     name: "Blender",
     detail: "3D asset modeling, materials & scene preparation for WebGL.",
     accent: "#f97316",
-    icon: Box,
+    logo: "/tech/blender.svg",
     side: "right",
-    x: 62,
-    y: 33,
+    x: 60,
+    y: 29,
   },
   {
     id: "scss",
     name: "SCSS",
     detail: "Modular design tokens, glassmorphism mixins & responsive grids.",
     accent: "#f472b6",
-    icon: Palette,
+    logo: "/tech/scss.svg",
     side: "right",
-    x: 87,
-    y: 37,
+    x: 85,
+    y: 41,
   },
   {
     id: "java",
     name: "Java",
     detail: "NPTEL certified OOP systems, collections & CodeAlpha apps.",
     accent: "#f59e0b",
-    icon: Cpu,
+    logo: "/tech/java.svg",
     side: "right",
-    x: 13,
-    y: 57,
+    x: 18,
+    y: 58,
   },
   {
     id: "c",
     name: "C",
     detail: "NPTEL certified systems programming, pointers & DSA foundations.",
     accent: "#60a5fa",
-    icon: Cpu,
+    logo: "/tech/c.svg",
     side: "right",
-    x: 38,
-    y: 62,
+    x: 44,
+    y: 64,
   },
   {
     id: "javascript",
     name: "JavaScript",
     detail: "ESNext async apps, DOM choreography & REST API integrations.",
     accent: "#facc15",
-    icon: FileCode2,
+    logo: "/tech/javascript.svg",
     side: "right",
-    x: 63,
-    y: 57,
+    x: 69,
+    y: 53,
   },
   {
     id: "typescript",
     name: "TypeScript",
     detail: "End-to-end type safety across React UIs, Zod & Node backends.",
     accent: "#38bdf8",
-    icon: FileCode2,
+    logo: "/tech/typescript.svg",
     side: "right",
-    x: 88,
-    y: 62,
+    x: 91,
+    y: 65,
   },
   {
     id: "git",
     name: "Git & GitHub",
     detail: "Clean branching workflows, CI-ready repos & shipping.",
     accent: "#fb7185",
-    icon: GitBranch,
+    logo: "/tech/git.svg",
     side: "right",
-    x: 14,
-    y: 83,
+    x: 12,
+    y: 84,
   },
   {
     id: "vercel",
     name: "Vercel",
     detail: "Zero-config edge deployments & preview builds for Next.js apps.",
     accent: "#ffffff",
-    icon: Triangle,
+    logo: "/tech/vercel.svg",
     side: "right",
-    x: 39,
-    y: 87,
+    x: 37,
+    y: 89,
   },
   {
     id: "cloudflare",
     name: "Cloudflare Pages",
     detail: "Global edge hosting & fast static delivery on Cloudflare.",
     accent: "#f97316",
-    icon: Cloud,
+    logo: "/tech/cloudflare.svg",
     side: "right",
-    x: 64,
-    y: 82,
+    x: 61,
+    y: 79,
   },
   {
     id: "supabase",
     name: "Supabase",
     detail: "Managed PostgreSQL, auth & Row-Level Security for SaaS.",
     accent: "#4ade80",
-    icon: Database,
+    logo: "/tech/supabase.svg",
     side: "right",
-    x: 87,
+    x: 86,
     y: 87,
   },
 ];
@@ -371,7 +349,7 @@ export default function TechStack() {
   const [hasEntered, setHasEntered] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  // Trigger 360-degree clockwise spoke + icon entrance once section enters viewport
+  // Trigger 360-degree clockwise spoke + icon entrance every time section enters viewport
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -380,10 +358,12 @@ export default function TechStack() {
       ([entry]) => {
         if (entry.isIntersecting) {
           setInView(true);
-          observer.disconnect();
+        } else {
+          setInView(false);
+          setHasEntered(false);
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.12 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -424,7 +404,6 @@ export default function TechStack() {
         <div className={styles.cluster}>
           {leftTools.map((tool, leftIdx) => {
             const globalIdx = TOOLKIT.findIndex((t) => t.id === tool.id);
-            const Icon = tool.icon;
             const isActive = globalIdx === activeIndex;
             const clockwiseOrder =
               rightTools.length + (leftTools.length - 1 - leftIdx);
@@ -466,15 +445,19 @@ export default function TechStack() {
                 style={{ left: `${tool.x}%`, top: `${tool.y}%` }}
               >
                 <span
-                  className={styles.toolIconBox}
+                  className={styles.toolLogoWrap}
                   style={{
-                    borderColor: isActive ? tool.accent : undefined,
-                    boxShadow: isActive
-                      ? `0 0 22px ${tool.accent}44`
+                    filter: isActive
+                      ? `drop-shadow(0 0 12px ${tool.accent}88)`
                       : undefined,
                   }}
                 >
-                  <Icon size={20} style={{ color: tool.accent }} />
+                  <img
+                    src={tool.logo}
+                    alt={tool.name}
+                    className={styles.toolLogo}
+                    loading="lazy"
+                  />
                 </span>
                 <span className={styles.toolLabel}>{tool.name}</span>
                 {isActive && (
@@ -490,7 +473,7 @@ export default function TechStack() {
         {/* Center Radial Spoke Dial (360° clockwise reveal + slow rotation) */}
         <div className={styles.dialWrap}>
           <svg
-            viewBox="0 0 500 500"
+            viewBox="0 0 460 460"
             className={`${styles.dialSvg} ${
               inView ? styles.dialSvgSpinning : ""
             }`}
@@ -499,12 +482,12 @@ export default function TechStack() {
             {TOOLKIT.map((tool, i) => {
               const angleDeg = (i / TOTAL_TOOLS) * 360 - 90;
               const angleRad = (angleDeg * Math.PI) / 180;
-              const innerR = 172;
-              const outerR = i === activeIndex ? 242 : 228;
-              const x1 = 250 + Math.cos(angleRad) * innerR;
-              const y1 = 250 + Math.sin(angleRad) * innerR;
-              const x2 = 250 + Math.cos(angleRad) * outerR;
-              const y2 = 250 + Math.sin(angleRad) * outerR;
+              const innerR = 156;
+              const outerR = i === activeIndex ? 222 : 208;
+              const x1 = 230 + Math.cos(angleRad) * innerR;
+              const y1 = 230 + Math.sin(angleRad) * innerR;
+              const x2 = 230 + Math.cos(angleRad) * outerR;
+              const y2 = 230 + Math.sin(angleRad) * outerR;
               const isActive = i === activeIndex;
 
               return (
@@ -513,8 +496,10 @@ export default function TechStack() {
                   style={{
                     opacity: inView ? 1 : 0,
                     transform: inView ? "scale(1)" : "scale(0.86)",
-                    transformOrigin: "250px 250px",
-                    transition: `opacity 0.32s ease ${0.04 + i * 0.028}s, transform 0.32s ease ${0.04 + i * 0.028}s`,
+                    transformOrigin: "230px 230px",
+                    transition: inView
+                      ? `opacity 0.32s ease ${0.04 + i * 0.028}s, transform 0.32s ease ${0.04 + i * 0.028}s`
+                      : "opacity 0.15s ease, transform 0.15s ease",
                   }}
                 >
                   <line
@@ -549,7 +534,6 @@ export default function TechStack() {
         <div className={styles.cluster}>
           {rightTools.map((tool, rightIdx) => {
             const globalIdx = TOOLKIT.findIndex((t) => t.id === tool.id);
-            const Icon = tool.icon;
             const isActive = globalIdx === activeIndex;
             return (
               <motion.button
@@ -589,15 +573,19 @@ export default function TechStack() {
                 style={{ left: `${tool.x}%`, top: `${tool.y}%` }}
               >
                 <span
-                  className={styles.toolIconBox}
+                  className={styles.toolLogoWrap}
                   style={{
-                    borderColor: isActive ? tool.accent : undefined,
-                    boxShadow: isActive
-                      ? `0 0 22px ${tool.accent}44`
+                    filter: isActive
+                      ? `drop-shadow(0 0 12px ${tool.accent}88)`
                       : undefined,
                   }}
                 >
-                  <Icon size={20} style={{ color: tool.accent }} />
+                  <img
+                    src={tool.logo}
+                    alt={tool.name}
+                    className={styles.toolLogo}
+                    loading="lazy"
+                  />
                 </span>
                 <span className={styles.toolLabel}>{tool.name}</span>
                 {isActive && (
@@ -614,7 +602,6 @@ export default function TechStack() {
       {/* Mobile Compact Grid Fallback */}
       <div className={styles.mobileGrid}>
         {TOOLKIT.map((tool, idx) => {
-          const Icon = tool.icon;
           const isActive = idx === activeIndex;
           return (
             <button
@@ -628,7 +615,14 @@ export default function TechStack() {
               }`}
               style={{ opacity: hasHover ? (isActive ? 1 : 0.38) : 1 }}
             >
-              <Icon size={18} style={{ color: tool.accent }} />
+              <img
+                src={tool.logo}
+                alt={tool.name}
+                width={18}
+                height={18}
+                style={{ objectFit: "contain" }}
+                loading="lazy"
+              />
               <span>{tool.name}</span>
             </button>
           );
