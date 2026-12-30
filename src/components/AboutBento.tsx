@@ -19,7 +19,7 @@ export default function AboutBento() {
 
           <div className={styles.eduTabBar}>
             <span className={styles.eduTab}>
-              <span>B.Tech CSE (Networks) • Class of 2029</span>
+              <span>B.Tech CSE • Class of 2029</span>
             </span>
             <span className={styles.uemBadge}>UEM KOLKATA</span>
           </div>
@@ -36,16 +36,25 @@ export default function AboutBento() {
             <span className={styles.groupLabel}>Core Certifications</span>
             <div className={styles.pillRow}>
               <span className={styles.certPill}>NPTEL C &amp; Java</span>
-              <span className={styles.certPill}>Apna College MERN / SQL</span>
+              <span className={styles.certPill}>Apna College AI ML</span>
+              <span className={styles.certPill}>Apna College MERN/SQL</span>
               <span className={styles.certPill}>Google Cloud Arcade</span>
+              <span className={styles.certPill}>NVIDIA Certificate of Competency – Jetson Nano AI</span>
+              <span className={styles.certPill}>Google Cloud Study Jams 2025 – Tier 1</span>
+              <span className={styles.certPill}>DeepLearning.AI (Coursera)</span>
+              <span className={styles.certPill}>Introduction to AI – IBM</span>
+              <span className={styles.certPill}>Prompt Engineering (Coursera)</span>
+              <span className={styles.certPill}>Foundations of Cybersecurity – Google</span>
+              <span className={styles.certPill}>AWS – Software Development</span>
+              <span className={styles.certPill}>AWS – Amazon ECS Knowledge Badge Assessment</span>
             </div>
           </div>
         </div>
 
         <div className={styles.portraitStage}>
           <LanyardIDCard3D
-            frontImage={PROFILE.portraits.aboutSecondary}
-            backImage="/assets/images/optimized/2-cyber.webp"
+            frontImage="/assets/images/optimized/untitled-design.png"
+            backImage={PROFILE.portraits.aboutSecondary}
           />
           <span className={styles.stageHint}>
             Drag to swing • Click to flip

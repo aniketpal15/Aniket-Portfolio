@@ -7,13 +7,16 @@ import * as THREE from "three";
 interface LanyardIDCard3DProps {
   frontImage: string;
   backImage: string;
+  entryTrigger?: number;
 }
 
 const CARD_W = 1.761;
 const CARD_H = 2.5;
 const CARD_RADIUS = 0.11;
 const CARD_DEPTH = 0.046;
-const REST_Y = 0.7;
+// Lower the resting card so its top aligns with the education badge midpoint.
+// The fixed anchor leaves a longer visible strap above the card.
+const REST_Y = 0.05;
 const LANYARD_ANCHOR_Y = 3.62;
 const RIBBON_SEGMENTS = 28;
 const RIBBON_HALF_WIDTH = 0.075;
@@ -221,6 +224,7 @@ function buildCardFaceTexture(
 function CardAssembly({
   frontImage,
   backImage,
+  entryTrigger,
   onDraggingChange,
   onHoverChange,
 }: LanyardIDCard3DProps & {
@@ -257,6 +261,8 @@ function CardAssembly({
     flipVel: 0,
     pointerDownScreen: { x: 0, y: 0 },
   });
+  const entryPending = useRef(true);
+  const entryStartedAt = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -270,6 +276,10 @@ function CardAssembly({
       active = false;
     };
   }, [frontImage, backImage]);
+
+  useEffect(() => {
+    if (entryTrigger && entryTrigger > 0) entryPending.current = true;
+  }, [entryTrigger]);
 
   const { bodyGeom, frontGeom, backGeom, lanyardTex, ribbonGeom } =
     useMemo(() => {
@@ -396,12 +406,32 @@ function CardAssembly({
     const t = state.clock.elapsedTime;
     const p = physics.current;
 
+    if (entryPending.current) {
+      entryPending.current = false;
+      entryStartedAt.current = t;
+    }
+
+    const entryElapsed =
+      entryStartedAt.current === null ? Infinity : t - entryStartedAt.current;
+    const entryProgress = Math.min(entryElapsed / 1.05, 1);
+    const entrySwing =
+      entryElapsed < 1.05
+        ? Math.sin(entryProgress * Math.PI * 1.5 - Math.PI / 2) * 0.72
+        : 0;
+    const entryLift =
+      entryElapsed < 1.05 ? Math.sin(entryProgress * Math.PI) * 0.1 : 0;
+    if (entryElapsed >= 1.05) entryStartedAt.current = null;
+
     // 1. Spring-damper XY physics
-    const restX = p.isDragging ? p.targetX : Math.sin(t * 0.9) * 0.045;
-    const restY = p.isDragging ? p.targetY : REST_Y + Math.cos(t * 1.4) * 0.02;
+    const restX = p.isDragging
+      ? p.targetX
+      : Math.sin(t * 0.9) * 0.045 + entrySwing;
+    const restY = p.isDragging
+      ? p.targetY
+      : REST_Y + Math.cos(t * 1.4) * 0.02 + entryLift;
 
     const stiffness = p.isDragging ? 260 : 125;
-    const damping = p.isDragging ? 20 : 8.5;
+    const damping = p.isDragging ? 20 : entryElapsed < 1.05 ? 15 : 8.5;
 
     const ax = (restX - p.x) * stiffness - p.vx * damping;
     const ay = (restY - p.y) * stiffness - p.vy * damping;
@@ -423,11 +453,15 @@ function CardAssembly({
       ? THREE.MathUtils.clamp(p.grabLocalY, -1, 1)
       : 1;
     const targetRz =
-      -p.x * 0.24 * dragRollFactor - p.vx * 0.05 + Math.sin(t * 0.9) * 0.025;
+      -p.x * 0.24 * dragRollFactor -
+      p.vx * 0.05 +
+      Math.sin(t * 0.9) * 0.025 +
+      entrySwing * 0.62;
     const targetRx = p.isDragging
       ? -p.grabLocalY * 0.34 - p.vy * 0.04
       : (p.isHovered ? -p.hoverY * 0.22 : Math.sin(t * 0.7) * 0.03) +
-        p.vy * 0.04;
+        p.vy * 0.04 +
+        entrySwing * 0.3;
     const targetRy =
       p.currentFlipY +
       (p.isDragging
@@ -435,7 +469,8 @@ function CardAssembly({
         : p.isHovered
           ? p.hoverX * 0.28
           : Math.cos(t * 0.65) * 0.07) +
-      p.vx * 0.04;
+      p.vx * 0.04 +
+      entrySwing * 0.16;
 
     p.rx = THREE.MathUtils.lerp(p.rx, targetRx, 0.14);
     p.ry = THREE.MathUtils.lerp(p.ry, targetRy, 0.14);
@@ -594,9 +629,31 @@ export default function LanyardIDCard3D({
 }: LanyardIDCard3DProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [entryTrigger, setEntryTrigger] = useState(0);
+  const cardRootRef = useRef<HTMLDivElement>(null);
+  const wasVisibleRef = useRef(false);
+
+  useEffect(() => {
+    const root = cardRootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !wasVisibleRef.current) {
+          setEntryTrigger((current) => current + 1);
+        }
+        wasVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.45 }
+    );
+
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
+      ref={cardRootRef}
       style={{
         width: "320%",
         height: "calc(100% + 19.5rem)",
@@ -633,6 +690,7 @@ export default function LanyardIDCard3D({
           <CardAssembly
             frontImage={frontImage}
             backImage={backImage}
+            entryTrigger={entryTrigger}
             onDraggingChange={setIsDragging}
             onHoverChange={setIsHovered}
           />

@@ -247,12 +247,12 @@ export default function HeroSection() {
             <ArrowDown size={15} aria-hidden="true" />
           </SpecularButton>
           <a
-            href={PROFILE.contact.github}
+            href={PROFILE.contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.secondaryCta}
           >
-            <span>GitHub</span>
+            <span>LinkedIn</span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </motion.div>

@@ -50,7 +50,7 @@ export default function SmoothScrollProvider({
       const el = document.querySelector(hash);
       if (el) {
         event.preventDefault();
-        lenis.scrollTo(el as HTMLElement, { offset: -72, duration: 1.1 });
+        lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 0.8 });
       }
     };
 

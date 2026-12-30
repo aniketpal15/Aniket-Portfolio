@@ -225,7 +225,8 @@
 
 .folderCard {
   position: relative;
-  width: 100%;
+  width: 90%;
+  margin-inline: auto;
   border-radius: 18px 28px 18px 18px;
   background: rgba(13, 16, 28, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -233,6 +234,10 @@
   cursor: pointer;
   transform-origin: center center;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
+
+  @include respond-below($bp-md) {
+    width: 100%;
+  }
 }
 
 .folderCardActive {
