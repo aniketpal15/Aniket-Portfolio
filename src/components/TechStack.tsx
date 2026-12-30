@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { motion } from "framer-motion";
 import styles from "./TechStack.module.scss";
 
@@ -348,6 +354,18 @@ export default function TechStack() {
   const [inView, setInView] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(
+    null
+  );
+  const mobileSelectionTimeout = useRef<number | null>(null);
+  const [waveOffsets, setWaveOffsets] = useState<[number, number]>([0, 0]);
+  const [draggingWave, setDraggingWave] = useState<number | null>(null);
+  const waveDragRef = useRef<{
+    lane: number;
+    startX: number;
+    startOffset: number;
+  } | null>(null);
+  const waveWasDraggedRef = useRef(false);
 
   // Trigger 360-degree clockwise spoke + icon entrance every time section enters viewport
   useEffect(() => {
@@ -376,6 +394,73 @@ export default function TechStack() {
     return () => window.clearTimeout(id);
   }, [inView]);
 
+  useEffect(() => {
+    return () => {
+      if (mobileSelectionTimeout.current !== null) {
+        window.clearTimeout(mobileSelectionTimeout.current);
+      }
+    };
+  }, []);
+
+  const clearMobileSelection = () => {
+    if (mobileSelectionTimeout.current !== null) {
+      window.clearTimeout(mobileSelectionTimeout.current);
+      mobileSelectionTimeout.current = null;
+    }
+    setActiveIndex(null);
+  };
+
+  const selectMobileTool = (index: number) => {
+    if (mobileSelectionTimeout.current !== null) {
+      window.clearTimeout(mobileSelectionTimeout.current);
+    }
+
+    setActiveIndex(index);
+    setLastSelectedIndex(index);
+    mobileSelectionTimeout.current = window.setTimeout(() => {
+      setActiveIndex(null);
+      mobileSelectionTimeout.current = null;
+    }, 2400);
+  };
+
+  const handleWavePointerDown = (
+    event: ReactPointerEvent<HTMLDivElement>,
+    lane: number
+  ) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    waveDragRef.current = {
+      lane,
+      startX: event.clientX,
+      startOffset: waveOffsets[lane],
+    };
+    waveWasDraggedRef.current = false;
+    setDraggingWave(lane);
+  };
+
+  const handleWavePointerMove = (
+    event: ReactPointerEvent<HTMLDivElement>
+  ) => {
+    const drag = waveDragRef.current;
+    if (!drag) return;
+
+    const delta = event.clientX - drag.startX;
+    if (Math.abs(delta) > 5) waveWasDraggedRef.current = true;
+
+    setWaveOffsets((current) => {
+      const next: [number, number] = [...current] as [number, number];
+      next[drag.lane] = drag.startOffset + delta;
+      return next;
+    });
+  };
+
+  const handleWavePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    waveDragRef.current = null;
+    setDraggingWave(null);
+  };
+
   const hasHover = activeIndex !== null;
   const leftTools = TOOLKIT.filter((t) => t.side === "left");
   const rightTools = TOOLKIT.filter((t) => t.side === "right");
@@ -386,6 +471,63 @@ export default function TechStack() {
       x < 28 ? styles.toolPopLeft : x > 72 ? styles.toolPopRight : "";
     return `${styles.toolPopDetail} ${vert} ${horiz}`.trim();
   };
+
+  const renderDial = () => (
+    <>
+      <svg
+        viewBox="0 0 460 460"
+        className={`${styles.dialSvg} ${inView ? styles.dialSvgSpinning : ""}`}
+        aria-hidden="true"
+      >
+        {TOOLKIT.map((tool, i) => {
+          const angleDeg = (i / TOTAL_TOOLS) * 360 - 90;
+          const angleRad = (angleDeg * Math.PI) / 180;
+          const innerR = 156;
+          const outerR = i === activeIndex ? 222 : 208;
+          const x1 = 230 + Math.cos(angleRad) * innerR;
+          const y1 = 230 + Math.sin(angleRad) * innerR;
+          const x2 = 230 + Math.cos(angleRad) * outerR;
+          const y2 = 230 + Math.sin(angleRad) * outerR;
+          const isActive = i === activeIndex;
+
+          return (
+            <g
+              key={tool.id}
+              style={{
+                opacity: inView ? 1 : 0,
+                transform: inView ? "scale(1)" : "scale(0.86)",
+                transformOrigin: "230px 230px",
+                transition: inView
+                  ? `opacity 0.32s ease ${0.04 + i * 0.028}s, transform 0.32s ease ${0.04 + i * 0.028}s`
+                  : "opacity 0.15s ease, transform 0.15s ease",
+              }}
+            >
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke={isActive ? "#00f0ff" : "rgba(255, 255, 255, 0.26)"}
+                strokeWidth={isActive ? 2.8 : 1.5}
+                strokeLinecap="round"
+              />
+              <circle
+                cx={x2}
+                cy={y2}
+                r={isActive ? 6.8 : 4.5}
+                fill={isActive ? "#00f0ff" : "#e2e8f0"}
+              />
+            </g>
+          );
+        })}
+      </svg>
+
+      <div className={styles.dialCenter}>
+        <span className={styles.dialCount}>{TOTAL_TOOLS} tools.</span>
+        <span className={styles.dialSub}>Zero handoffs.</span>
+      </div>
+    </>
+  );
 
   return (
     <section ref={sectionRef} id="stack" className={styles.section}>
@@ -471,64 +613,7 @@ export default function TechStack() {
         </div>
 
         {/* Center Radial Spoke Dial (360° clockwise reveal + slow rotation) */}
-        <div className={styles.dialWrap}>
-          <svg
-            viewBox="0 0 460 460"
-            className={`${styles.dialSvg} ${
-              inView ? styles.dialSvgSpinning : ""
-            }`}
-            aria-hidden="true"
-          >
-            {TOOLKIT.map((tool, i) => {
-              const angleDeg = (i / TOTAL_TOOLS) * 360 - 90;
-              const angleRad = (angleDeg * Math.PI) / 180;
-              const innerR = 156;
-              const outerR = i === activeIndex ? 222 : 208;
-              const x1 = 230 + Math.cos(angleRad) * innerR;
-              const y1 = 230 + Math.sin(angleRad) * innerR;
-              const x2 = 230 + Math.cos(angleRad) * outerR;
-              const y2 = 230 + Math.sin(angleRad) * outerR;
-              const isActive = i === activeIndex;
-
-              return (
-                <g
-                  key={tool.id}
-                  style={{
-                    opacity: inView ? 1 : 0,
-                    transform: inView ? "scale(1)" : "scale(0.86)",
-                    transformOrigin: "230px 230px",
-                    transition: inView
-                      ? `opacity 0.32s ease ${0.04 + i * 0.028}s, transform 0.32s ease ${0.04 + i * 0.028}s`
-                      : "opacity 0.15s ease, transform 0.15s ease",
-                  }}
-                >
-                  <line
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
-                    stroke={
-                      isActive ? "#00f0ff" : "rgba(255, 255, 255, 0.26)"
-                    }
-                    strokeWidth={isActive ? 2.8 : 1.5}
-                    strokeLinecap="round"
-                  />
-                  <circle
-                    cx={x2}
-                    cy={y2}
-                    r={isActive ? 6.8 : 4.5}
-                    fill={isActive ? "#00f0ff" : "#e2e8f0"}
-                  />
-                </g>
-              );
-            })}
-          </svg>
-
-          <div className={styles.dialCenter}>
-            <span className={styles.dialCount}>{TOTAL_TOOLS} tools.</span>
-            <span className={styles.dialSub}>Zero handoffs.</span>
-          </div>
-        </div>
+        <div className={styles.dialWrap}>{renderDial()}</div>
 
         {/* Right Floating Tool Cluster */}
         <div className={styles.cluster}>
@@ -599,34 +684,105 @@ export default function TechStack() {
         </div>
       </div>
 
-      {/* Mobile Compact Grid Fallback */}
-      <div className={styles.mobileGrid}>
-        {TOOLKIT.map((tool, idx) => {
-          const isActive = idx === activeIndex;
+      {/* Mobile React Bits-style wave loop + dark active tool bar */}
+      <div
+        className={`${styles.mobileWaveStage} ${
+          activeIndex !== null ? styles.mobileWaveStageActive : ""
+        }`}
+        onClick={clearMobileSelection}
+      >
+        {[0, 1].map((lane) => {
+          const splitIndex = Math.ceil(TOTAL_TOOLS / 2);
+          const laneTools =
+            lane === 0 ? TOOLKIT.slice(0, splitIndex) : TOOLKIT.slice(splitIndex);
+          const laneOffset = lane === 0 ? 0 : splitIndex;
+
           return (
-            <button
-              key={tool.id}
-              type="button"
-              onClick={() =>
-                setActiveIndex((prev) => (prev === idx ? null : idx))
-              }
-              className={`${styles.mobileNode} ${
-                isActive ? styles.mobileNodeActive : ""
+            <div
+              key={lane}
+              className={`${styles.mobileWaveLane} ${
+                draggingWave === lane ? styles.mobileWaveLaneDragging : ""
               }`}
-              style={{ opacity: hasHover ? (isActive ? 1 : 0.38) : 1 }}
+              onPointerDown={(event) => handleWavePointerDown(event, lane)}
+              onPointerMove={handleWavePointerMove}
+              onPointerUp={handleWavePointerUp}
+              onPointerCancel={handleWavePointerUp}
             >
-              <img
-                src={tool.logo}
-                alt={tool.name}
-                width={18}
-                height={18}
-                style={{ objectFit: "contain" }}
-                loading="lazy"
-              />
-              <span>{tool.name}</span>
-            </button>
+              <div
+                className={styles.mobileWaveTrack}
+                style={
+                  {
+                    width: `${laneTools.length * 72 * 2}px`,
+                    "--wave-drag-x": `${waveOffsets[lane]}px`,
+                  } as CSSProperties
+                }
+              >
+                {[0, 1].map((copy) =>
+                  laneTools.map((tool, idx) => {
+                    const waveX = idx * 72 + 36;
+                    const waveY =
+                      50 +
+                      Math.sin(
+                        (idx / Math.max(laneTools.length - 1, 1)) * Math.PI * 4
+                      ) * 42;
+                    const globalIndex = laneOffset + idx;
+                    const isActive = globalIndex === activeIndex;
+
+                    return (
+                      <button
+                        key={`${lane}-${tool.id}-${copy}`}
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (waveWasDraggedRef.current) {
+                            waveWasDraggedRef.current = false;
+                            return;
+                          }
+                          selectMobileTool(globalIndex);
+                        }}
+                        className={`${styles.mobileWaveNode} ${
+                          isActive ? styles.mobileWaveNodeActive : ""
+                        }`}
+                        style={{
+                          left: `${waveX + copy * laneTools.length * 72}px`,
+                          top: `${waveY}%`,
+                          opacity: hasHover ? (isActive ? 1 : 0.26) : 1,
+                        }}
+                      >
+                        <img src={tool.logo} alt={tool.name} loading="lazy" />
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
           );
         })}
+      </div>
+
+      <div className={styles.mobileActiveSpec}>
+        {lastSelectedIndex !== null ? (
+          <>
+            <span className={styles.mobileSpecIcon}>
+              <img
+                src={TOOLKIT[lastSelectedIndex].logo}
+                alt={TOOLKIT[lastSelectedIndex].name}
+              />
+            </span>
+            <span className={styles.mobileSpecBody}>
+              <strong className={styles.mobileSpecName}>
+                {TOOLKIT[lastSelectedIndex].name}
+              </strong>
+              <span className={styles.mobileSpecDesc}>
+                {TOOLKIT[lastSelectedIndex].detail}
+              </span>
+            </span>
+          </>
+        ) : (
+          <span className={styles.mobileSpecDesc}>
+            Tap any logo in the orbit to inspect its role in my stack.
+          </span>
+        )}
       </div>
     </section>
   );

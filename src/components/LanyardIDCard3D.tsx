@@ -630,8 +630,17 @@ export default function LanyardIDCard3D({
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [entryTrigger, setEntryTrigger] = useState(0);
+  const [isCompact, setIsCompact] = useState(false);
   const cardRootRef = useRef<HTMLDivElement>(null);
   const wasVisibleRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1024px)");
+    const sync = () => setIsCompact(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const root = cardRootRef.current;
@@ -654,21 +663,38 @@ export default function LanyardIDCard3D({
   return (
     <div
       ref={cardRootRef}
-      style={{
-        width: "320%",
-        height: "calc(100% + 17rem)",
-        top: "-7rem",
-        left: "-110%",
-        position: "absolute",
-        zIndex: 5,
-        cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
-        touchAction: "none",
-      }}
+      style={
+        isCompact
+          ? {
+              width: "100%",
+              height: "100%",
+              top: 0,
+              left: 0,
+              position: "absolute",
+              zIndex: 5,
+              cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
+              touchAction: "pan-y",
+            }
+          : {
+              width: "320%",
+              height: "calc(100% + 17rem)",
+              top: "-7rem",
+              left: "-110%",
+              position: "absolute",
+              zIndex: 5,
+              cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
+              touchAction: "none",
+            }
+      }
       aria-label="Interactive 3D developer ID badge — drag to swing, click to flip"
     >
       <Canvas
         dpr={[1, 2]}
-        camera={{ position: [0, -0.07, 9.02], fov: 35 }}
+        camera={
+          isCompact
+            ? { position: [0, -0.35, 10.8], fov: 36 }
+            : { position: [0, -0.07, 9.02], fov: 35 }
+        }
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={0.75} />

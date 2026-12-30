@@ -8,6 +8,14 @@
   padding: 4.5rem clamp(1.25rem, 4vw, 2rem) 10rem;
   position: relative;
   z-index: $z-content;
+
+  @include respond-below($bp-lg) {
+    padding: 3rem clamp(1.1rem, 4vw, 2rem) 4rem;
+  }
+
+  @include respond-below($bp-sm) {
+    padding: 2.25rem 1rem 3.5rem;
+  }
 }
 
 .header {
@@ -78,6 +86,11 @@
     color: $accent-cyan;
     flex-shrink: 0;
   }
+
+  @include respond-below($bp-sm) {
+    padding: 0.48rem 0.95rem;
+    font-size: 0.88rem;
+  }
 }
 
 .uemBadge {
@@ -89,6 +102,11 @@
   font-size: 0.82rem;
   letter-spacing: 0.06em;
   color: $accent-cyan;
+
+  @include respond-below($bp-sm) {
+    padding: 0.46rem 0.9rem;
+    font-size: 0.74rem;
+  }
 }
 
 .bioText {
@@ -129,6 +147,11 @@
   font-family: $font-mono;
   font-size: 0.78rem;
   color: $text-primary;
+
+  @include respond-below($bp-sm) {
+    padding: 0.36rem 0.82rem;
+    font-size: 0.71rem;
+  }
 }
 
 .socialTabs {
@@ -211,8 +234,14 @@
 
   @include respond-below($bp-lg) {
     grid-column: span 12;
-    height: 460px;
-    min-height: 460px;
+    height: 430px;
+    min-height: 430px;
+    overflow: hidden;
+  }
+
+  @include respond-below($bp-sm) {
+    height: 360px;
+    min-height: 360px;
   }
 }
 
@@ -229,4 +258,9 @@
   color: rgba(255, 255, 255, 0.36);
   pointer-events: none;
   white-space: nowrap;
+
+  @include respond-below($bp-lg) {
+    bottom: 0.45rem;
+    font-size: 0.62rem;
+  }
 }

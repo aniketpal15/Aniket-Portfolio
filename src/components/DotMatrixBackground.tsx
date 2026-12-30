@@ -15,6 +15,10 @@ export default function DotMatrixBackground() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const hasFineHover = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+    const interactive = !prefersReducedMotion && hasFineHover;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -47,7 +51,7 @@ export default function DotMatrixBackground() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
-      if (!prefersReducedMotion) {
+      if (interactive) {
         current.x += (target.x - current.x) * lerpFactor;
         current.y += (target.y - current.y) * lerpFactor;
       }
@@ -58,7 +62,7 @@ export default function DotMatrixBackground() {
           const dy = y - current.y;
           const distSq = dx * dx + dy * dy;
 
-          if (!prefersReducedMotion && distSq < radius * radius) {
+          if (interactive && distSq < radius * radius) {
             const dist = Math.sqrt(distSq);
             const t = 1 - dist / radius;
             const smooth = t * t * (3 - 2 * t);
@@ -77,20 +81,27 @@ export default function DotMatrixBackground() {
         }
       }
 
-      if (!prefersReducedMotion) {
+      if (interactive) {
         rafId = window.requestAnimationFrame(draw);
       }
+    };
+
+    const handleResize = () => {
+      resize();
+      if (!interactive) draw();
     };
 
     resize();
     draw();
 
-    window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("resize", handleResize);
+    if (interactive) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+    }
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", onPointerMove);
     };
   }, []);

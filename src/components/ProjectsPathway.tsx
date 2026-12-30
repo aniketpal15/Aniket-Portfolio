@@ -14,6 +14,7 @@ import {
 } from "@/data/portfolio";
 import SpecularButton from "./SpecularButton";
 import SpotlightCard from "./SpotlightCard";
+import CardSwap, { Card } from "./CardSwap";
 import styles from "./ProjectsPathway.module.scss";
 
 function getEmbedUrl(project: ShowcaseProject): string {
@@ -34,10 +35,112 @@ export default function ProjectsPathway() {
   const total = FEATURED_SHOWCASE_PROJECTS.length;
   const activeProject = FEATURED_SHOWCASE_PROJECTS[activeIndex];
 
+  const renderCardInner = (
+    project: ShowcaseProject,
+    showIframe: boolean
+  ) => (
+    <>
+      <div className={styles.previewFrame}>
+        {project.iframeSupported && showIframe ? (
+          <div className={styles.iframeWrap}>
+            <iframe
+              src={getEmbedUrl(project)}
+              title={project.title}
+              loading="lazy"
+              className={styles.previewIframe}
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            />
+          </div>
+        ) : project.previewImage ? (
+          <a
+            href={project.deployUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className={styles.iframeWrap}
+            aria-label={`Open ${project.title} live deployment`}
+          >
+            <img
+              src={project.previewImage}
+              alt={`${project.title} live preview`}
+              loading="lazy"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "top center",
+                display: "block",
+              }}
+            />
+          </a>
+        ) : (
+          <div className={styles.visualFallback}>
+            <div className={styles.fallbackTitle}>{project.title}</div>
+            <div className={styles.fallbackHighlights}>
+              {project.highlights.map((h) => (
+                <span key={h}>◆ {h}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className={styles.cardFooter}>
+        <div className={styles.footerInfo}>
+          <span className={styles.footerMeta}>
+            {project.stack.slice(0, 4).join(" · ")}
+          </span>
+          <h3 className={styles.footerTitle}>{project.title}</h3>
+          <p className={styles.footerDesc}>{project.description}</p>
+        </div>
+
+        <div className={styles.footerActions}>
+          <a
+            href={project.deployUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.primaryPill}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Globe size={13} />
+            <span>
+              {project.deployUrl.includes("github.com")
+                ? "View Repo"
+                : "Live Site"}
+            </span>
+            <ArrowUpRight size={13} />
+          </a>
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.secondaryPill}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`${project.title} GitHub repository`}
+          >
+            <Github size={14} />
+          </a>
+        </div>
+      </div>
+    </>
+  );
+
   const scrollToProject = (index: number) => {
     const wrapped = ((index % total) + total) % total;
     activeIndexRef.current = wrapped;
     setActiveIndex(wrapped);
+
+    if (window.innerWidth <= 1024) {
+      const rail = railRef.current;
+      const pill = rail?.children[wrapped] as HTMLElement | undefined;
+      pill?.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+      return;
+    }
+
     const track = trackRef.current;
     const card = cardRefs.current[wrapped];
     if (track && card) {
@@ -76,6 +179,15 @@ export default function ProjectsPathway() {
     if (!track) return;
 
     const updateCards = () => {
+      if (window.innerWidth <= 1024) {
+        cardRefs.current.forEach((card) => {
+          if (!card) return;
+          card.style.transform = "";
+          card.style.opacity = "";
+        });
+        return;
+      }
+
       const trackRect = track.getBoundingClientRect();
       const trackCenter = trackRect.top + trackRect.height * 0.45;
 
@@ -235,96 +347,50 @@ export default function ProjectsPathway() {
                     isActive ? styles.folderCardActive : ""
                   }`}
                 >
-                  {/* Preview Area */}
-                  <div className={styles.previewFrame}>
-                    {project.iframeSupported && nearActive ? (
-                      <div className={styles.iframeWrap}>
-                        <iframe
-                          src={getEmbedUrl(project)}
-                          title={project.title}
-                          loading="lazy"
-                          className={styles.previewIframe}
-                          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                        />
-                      </div>
-                    ) : project.previewImage ? (
-                      <a
-                        href={project.deployUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className={styles.iframeWrap}
-                        aria-label={`Open ${project.title} live deployment`}
-                      >
-                        <img
-                          src={project.previewImage}
-                          alt={`${project.title} live preview`}
-                          loading="lazy"
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                            objectPosition: "top center",
-                            display: "block",
-                          }}
-                        />
-                      </a>
-                    ) : (
-                      <div className={styles.visualFallback}>
-                        <div className={styles.fallbackTitle}>
-                          {project.title}
-                        </div>
-                        <div className={styles.fallbackHighlights}>
-                          {project.highlights.map((h) => (
-                            <span key={h}>◆ {h}</span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Card Footer */}
-                  <div className={styles.cardFooter}>
-                    <div className={styles.footerInfo}>
-                      <span className={styles.footerMeta}>
-                        {project.stack.slice(0, 4).join(" · ")}
-                      </span>
-                      <h3 className={styles.footerTitle}>{project.title}</h3>
-                      <p className={styles.footerDesc}>{project.description}</p>
-                    </div>
-
-                    <div className={styles.footerActions}>
-                      <a
-                        href={project.deployUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.primaryPill}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Globe size={13} />
-                        <span>
-                          {project.deployUrl.includes("github.com")
-                            ? "View Repo"
-                            : "Live Site"}
-                        </span>
-                        <ArrowUpRight size={13} />
-                      </a>
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.secondaryPill}
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label={`${project.title} GitHub repository`}
-                      >
-                        <Github size={14} />
-                      </a>
-                    </div>
-                  </div>
+                  {renderCardInner(project, nearActive)}
                 </SpotlightCard>
               );
             })}
           </div>
+        </div>
+
+        {/* Mobile Only: React Bits CardSwap Deck (Tower Preset) */}
+        <div className={styles.mobileCardSwapWrap}>
+          <CardSwap
+            width={350}
+            height={360}
+            cardDistance={0}
+            verticalDistance={58}
+            depth={100}
+            skewAmount={0}
+            visibleCards={4}
+            delay={4000}
+            speed={1}
+            bounce={0.35}
+            parallax={0.5}
+            hoverSpread={0.12}
+            dim={0.5}
+            cardRadius={18}
+            autoplay
+            pauseOnHover
+            draggable
+            onChange={(idx) => setActiveIndex(idx)}
+          >
+            {FEATURED_SHOWCASE_PROJECTS.map((project) => (
+              <Card key={project.id}>
+                <div className={styles.mobileTowerHead}>
+                  <span className={styles.mobileTowerStep}>{project.step}</span>
+                  <span className={styles.mobileTowerTitle}>
+                    {project.title}
+                  </span>
+                </div>
+                {renderCardInner(project, false)}
+              </Card>
+            ))}
+          </CardSwap>
+          <p className={styles.mobileSwapHint}>
+            Drag or tap card to swap ({activeProject.step} / 0{total})
+          </p>
         </div>
       </div>
     </section>
