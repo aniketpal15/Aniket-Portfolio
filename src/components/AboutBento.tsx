@@ -53,7 +53,7 @@ export default function AboutBento() {
 
         <div className={styles.portraitStage}>
           <LanyardIDCard3D
-            frontImage="/assets/images/optimized/untitled-design.png"
+            frontImage="/assets/images/optimized/untitled-design.webp"
             backImage={PROFILE.portraits.aboutSecondary}
           />
           <span className={styles.stageHint}>

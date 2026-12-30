@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import nodemailer from "nodemailer";
 
+export const runtime = "nodejs";
+
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(100),
   email: z.string().trim().email("Please provide a valid email address."),
@@ -95,7 +97,18 @@ export async function POST(request: Request) {
       });
     }
 
-    // Option 3: Graceful preview fallback when SMTP/Resend env vars are unset
+    // Do not report success in production when delivery is not configured.
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Email delivery is not configured yet. Please try again later.",
+        },
+        { status: 503 }
+      );
+    }
+
+    // Graceful local preview fallback when SMTP/Resend env vars are unset.
     return NextResponse.json({
       ok: true,
       mode: "preview",

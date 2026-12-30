@@ -37,7 +37,9 @@ export default function ContactSection() {
         setIsError(true);
         setStatusText(data.error || "Please check your inputs.");
       } else {
-        setStatusText("Message queued for Aniket Pal — thank you.");
+        setStatusText(
+          data.message || "Message delivered to Aniket Pal — thank you."
+        );
         setName("");
         setEmail("");
         setMessage("");
