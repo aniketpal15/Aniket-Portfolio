@@ -364,6 +364,7 @@ export default function TechStack() {
     lane: number;
     startX: number;
     startOffset: number;
+    period: number;
   } | null>(null);
   const waveWasDraggedRef = useRef(false);
 
@@ -432,6 +433,7 @@ export default function TechStack() {
       lane,
       startX: event.clientX,
       startOffset: waveOffsets[lane],
+      period: Math.ceil(TOTAL_TOOLS / 2) * 72,
     };
     waveWasDraggedRef.current = false;
     setDraggingWave(lane);
@@ -456,6 +458,16 @@ export default function TechStack() {
   const handleWavePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    const drag = waveDragRef.current;
+    if (drag) {
+      setWaveOffsets((current) => {
+        const next: [number, number] = [...current] as [number, number];
+        const offset = current[drag.lane] % drag.period;
+        next[drag.lane] = offset < 0 ? offset + drag.period : offset;
+        return next;
+      });
     }
     waveDragRef.current = null;
     setDraggingWave(null);
