@@ -11,3 +11,9 @@
   width: 100%;
   height: 100%;
 }
+
+html.tech-text-dragging,
+html.tech-text-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}

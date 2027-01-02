@@ -1020,6 +1020,14 @@ const TechText = ({
       target instanceof Element &&
       Boolean(target.closest('a, button, nav, header, input, textarea, select, [role="button"], [data-no-techtext]'));
 
+    const setSelectionLock = (locked: boolean) => {
+      document.documentElement.classList.toggle('tech-text-dragging', locked);
+    };
+
+    const blockWhileDragging = (e: Event) => {
+      if (dragging >= 0) e.preventDefault();
+    };
+
     const isNearWord = () =>
       Boolean(
         word &&
@@ -1031,6 +1039,10 @@ const TechText = ({
 
     const onMove = (e: PointerEvent) => {
       if (windowMode && (!alive || !visible)) return;
+      if (dragging >= 0 && e.pointerType === 'mouse' && e.buttons === 0) {
+        dragging = -1;
+        setSelectionLock(false);
+      }
       locate(e);
       pointer.inside = dragging >= 0 || (!windowMode ? true : !isInteractiveTarget(e.target) && isNearWord());
       wake();
@@ -1052,8 +1064,20 @@ const TechText = ({
       press.y = pointer.y;
       press.time = performance.now();
       press.index = index;
+      if (
+        !introducing &&
+        !isInteractiveTarget(e.target) &&
+        primary &&
+        index >= 0 &&
+        e.pointerType === 'mouse' &&
+        (s?.draggable || s?.clickKick)
+      ) {
+        e.preventDefault();
+      }
       if (s?.draggable && index >= 0) {
         dragging = index;
+        setSelectionLock(true);
+        window.getSelection()?.removeAllRanges();
         grab.x = pointer.x - glyphs[index].offset.x;
         grab.y = pointer.y - glyphs[index].offset.y;
         if (!windowMode) container.setPointerCapture?.(e.pointerId);
@@ -1063,6 +1087,7 @@ const TechText = ({
     const onUp = (e: PointerEvent) => {
       if (dragging >= 0) {
         dragging = -1;
+        setSelectionLock(false);
         if (!windowMode) container.releasePointerCapture?.(e.pointerId);
         const rect = container.getBoundingClientRect();
         locate(e);
@@ -1080,10 +1105,13 @@ const TechText = ({
         if (Math.hypot(e.clientX - rect.left - press.x, e.clientY - rect.top - press.y) < 6) kick(press.index);
       }
       press.index = -1;
+      dragging = -1;
+      setSelectionLock(false);
       wake();
     };
     const onWindowBlur = () => {
       dragging = -1;
+      setSelectionLock(false);
       press.index = -1;
       pointer.inside = false;
       setCursorStyle('');
@@ -1093,10 +1121,12 @@ const TechText = ({
     const eventTarget: EventTarget = windowMode ? window : container;
     eventTarget.addEventListener('pointermove', onMove as EventListener, { passive: true });
     if (!windowMode) eventTarget.addEventListener('pointerenter', onMove as EventListener, { passive: true });
-    eventTarget.addEventListener('pointerdown', onDown as EventListener, { passive: true });
+    eventTarget.addEventListener('pointerdown', onDown as EventListener, { passive: false });
     eventTarget.addEventListener('pointerup', onUp as EventListener, { passive: true });
     eventTarget.addEventListener('pointercancel', onUp as EventListener, { passive: true });
     if (!windowMode) eventTarget.addEventListener('pointerleave', onLeave as EventListener, { passive: true });
+    window.addEventListener('selectstart', blockWhileDragging, { passive: false });
+    window.addEventListener('dragstart', blockWhileDragging, { passive: false });
     if (windowMode) window.addEventListener('blur', onWindowBlur);
     canvas.addEventListener('contextrestored', invalidateLayout);
 
@@ -1121,6 +1151,8 @@ const TechText = ({
 
     return () => {
       alive = false;
+      dragging = -1;
+      setSelectionLock(false);
       cancelAnimationFrame(raf);
       wakeRef.current = () => {};
       resizeObserver.disconnect();
@@ -1135,6 +1167,8 @@ const TechText = ({
       eventTarget.removeEventListener('pointerup', onUp as EventListener);
       eventTarget.removeEventListener('pointercancel', onUp as EventListener);
       if (!windowMode) eventTarget.removeEventListener('pointerleave', onLeave as EventListener);
+      window.removeEventListener('selectstart', blockWhileDragging);
+      window.removeEventListener('dragstart', blockWhileDragging);
       if (windowMode) window.removeEventListener('blur', onWindowBlur);
       canvas.removeEventListener('contextrestored', invalidateLayout);
     };

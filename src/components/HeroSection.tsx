@@ -87,7 +87,6 @@ export default function HeroSection() {
       gsap.to(portrait, {
         yPercent: 16,
         scale: 1.07,
-        opacity: 0.15,
         ease: "none",
         scrollTrigger: {
           trigger: section,
