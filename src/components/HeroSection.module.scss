@@ -12,10 +12,11 @@
   justify-content: flex-end;
   padding-top: 7rem;
   padding-bottom: 1.15rem;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   isolation: isolate;
 
-  @include respond-below($bp-md) {
+  @media (max-width: 767px) {
     min-height: 100svh;
     padding-top: 4.75rem;
     padding-bottom: 0.9rem;
@@ -38,7 +39,7 @@
   overflow: hidden;
   user-select: none;
 
-  @include respond-below($bp-md) {
+  @media (max-width: 767px) {
     padding-bottom: 6vh;
   }
 }
@@ -120,7 +121,7 @@
   overflow: hidden;
   perspective: 1200px;
 
-  @include respond-below($bp-md) {
+  @media (max-width: 767px) {
     align-items: flex-end;
     padding-top: 0;
     padding-bottom: 4.15rem;
@@ -154,18 +155,18 @@
   transform-style: preserve-3d;
   will-change: transform, opacity;
 
-  @include respond-below($bp-md) {
-    width: 104%;
-    max-width: none;
-    height: 66vh;
-    max-height: 560px;
+  @media (max-width: 767px) {
+    width: min(100%, 100vw);
+    max-width: 100%;
+    height: min(66svh, calc(100svh - 280px));
+    max-height: min(560px, calc(100svh - 280px));
     margin-top: 0;
   }
 
   @include respond-below($bp-sm) {
-    width: 106%;
-    height: 64vh;
-    max-height: 520px;
+    width: min(100%, 100vw);
+    height: min(64svh, calc(100svh - 280px));
+    max-height: min(520px, calc(100svh - 280px));
     margin-top: 0;
   }
 }
@@ -195,12 +196,12 @@
     rgba(0, 0, 0, 0) 100%
   );
 
-  @include respond-below($bp-md) {
-    object-fit: cover;
-    object-position: center bottom;
+  @media (max-width: 767px) {
+    object-fit: contain;
+    object-position: center top;
     -webkit-mask-image: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.98) 0%,
       rgba(0, 0, 0, 0.98) 18%,
       rgba(0, 0, 0, 0.98) 66%,
       rgba(0, 0, 0, 0.45) 88%,
@@ -208,7 +209,7 @@
     );
     mask-image: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.98) 0%,
       rgba(0, 0, 0, 0.98) 18%,
       rgba(0, 0, 0, 0.98) 66%,
       rgba(0, 0, 0, 0.45) 88%,
@@ -231,9 +232,9 @@
     drop-shadow(0 0 26px rgba(0, 240, 255, 0.45));
   will-change: opacity, mask-image;
 
-  @include respond-below($bp-md) {
-    object-fit: cover;
-    object-position: center bottom;
+  @media (max-width: 767px) {
+    object-fit: contain;
+    object-position: center top;
   }
 }
 
@@ -265,7 +266,7 @@
   margin-top: auto;
   padding-top: 9rem;
 
-  @include respond-below($bp-md) {
+  @media (max-width: 767px) {
     flex: 1;
     margin-top: 0;
     padding-top: 0.75rem;
@@ -306,6 +307,46 @@
   }
 }
 
+.titleSlot {
+  position: relative;
+  width: 100%;
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.titleGhost {
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+  position: relative;
+  z-index: 0;
+}
+
+.heroTechTextOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  color: #ffffff;
+  font-family: $font-display;
+  pointer-events: none;
+  overflow: visible;
+
+  :global(.tech-text) {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+}
+
+.eyebrow,
+.ctaRow,
+.hairlineBar {
+  position: relative;
+  z-index: 2;
+}
+
 .subtitle {
   font-size: clamp(1rem, 1.4vw, 1.15rem);
   line-height: 1.6;
@@ -327,7 +368,7 @@
   gap: 1rem;
   margin-bottom: 1.15rem;
 
-  @include respond-below($bp-md) {
+  @media (max-width: 767px) {
     margin-top: auto;
   }
 
@@ -440,4 +481,57 @@
   border-radius: 50%;
   background: $accent-cyan;
   box-shadow: 0 0 10px rgba($accent-cyan, 0.75);
+}
+
+/* Tall portrait tablets keep the original poster composition, but move the
+   portrait/glow/marquee unit down with the bottom-aligned title. */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+  .hero {
+    --tablet-portrait-shift: clamp(0.75rem, 3svh, 3rem);
+    overflow-x: clip;
+  }
+
+  .marqueeLayer {
+    transform: translateY(var(--tablet-portrait-shift));
+  }
+
+  .portraitLayer {
+    padding-top: var(--tablet-portrait-shift);
+  }
+
+  .portraitRimGlow {
+    transform: translateY(var(--tablet-portrait-shift));
+  }
+
+  .portraitFrame {
+    flex: 0 0 116%;
+    width: 116%;
+    max-width: none;
+    height: 145.2vw;
+    max-height: none;
+    margin-top: 0;
+    left: -1.25vw;
+  }
+
+  .title {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(3.2rem, 9.4vw, 6.8rem);
+    white-space: nowrap;
+  }
+}
+
+/* Short landscape devices should retain a usable scrollable hero instead of
+   compressing the portrait and hiding its lower content behind the viewport. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .hero {
+    min-height: max(100svh, 34rem);
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .portraitLayer {
+    overflow: visible;
+  }
 }

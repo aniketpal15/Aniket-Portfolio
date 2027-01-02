@@ -75,8 +75,8 @@ export default function DotMatrixBackground() {
             ctx.arc(x, y, 1 + 0.55 * smooth, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            ctx.fillStyle = "#1a1a2e";
-            ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+            ctx.fillStyle = "rgba(42, 42, 66, 0.82)";
+            ctx.fillRect(x - 0.85, y - 0.85, 1.7, 1.7);
           }
         }
       }

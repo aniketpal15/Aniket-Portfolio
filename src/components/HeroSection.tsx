@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import SpecularButton from "./SpecularButton";
+import TechText from "./TechText";
 import styles from "./HeroSection.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,7 +26,52 @@ export default function HeroSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const portraitRef = useRef<HTMLDivElement | null>(null);
   const cyberLayerRef = useRef<HTMLImageElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
   const [tapSuitUp, setTapSuitUp] = useState(false);
+  const [titleMetrics, setTitleMetrics] = useState({
+    fontSize: 72,
+    fontWeight: 800,
+    letterSpacing: 0,
+  });
+
+  useLayoutEffect(() => {
+    const heading = titleRef.current;
+    if (!heading) return;
+
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const computed = getComputedStyle(heading);
+      const fontSize = parseFloat(computed.fontSize) || 72;
+      const letterSpacingPx =
+        computed.letterSpacing === "normal" ? 0 : parseFloat(computed.letterSpacing) || 0;
+      const fontWeight = parseInt(computed.fontWeight, 10) || 800;
+      setTitleMetrics((previous) => {
+        const next = {
+          fontSize,
+          fontWeight,
+          letterSpacing: letterSpacingPx / fontSize,
+        };
+        return previous.fontSize === next.fontSize &&
+          previous.fontWeight === next.fontWeight &&
+          Math.abs(previous.letterSpacing - next.letterSpacing) < 0.0001
+          ? previous
+          : next;
+      });
+    };
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(heading);
+    window.addEventListener("resize", measure, { passive: true });
+    document.fonts?.ready.then(measure, measure);
+    measure();
+
+    return () => {
+      alive = false;
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -218,14 +264,17 @@ export default function HeroSection() {
 
       {/* Z-Index 10: Centered Monumental Typography & Bottom Hairline Bar */}
       <div className={styles.content}>
-        <motion.h1
-          className={styles.title}
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-        >
-          ANIKET PAL
-        </motion.h1>
+        <div className={styles.titleSlot}>
+          <motion.h1
+            ref={titleRef}
+            className={`${styles.title} ${styles.titleGhost}`}
+            aria-hidden="true"
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            ANIKET PAL
+          </motion.h1>
+        </div>
 
         <motion.span
           className={styles.eyebrow}
@@ -277,6 +326,38 @@ export default function HeroSection() {
             <span>GCP Arcade</span>
           </div>
         </motion.div>
+      </div>
+
+      <div className={styles.heroTechTextOverlay} aria-hidden="true">
+        <TechText
+          anchorRef={titleRef}
+          text="ANIKET PAL"
+          fontWeight={titleMetrics.fontWeight}
+          fontSize={titleMetrics.fontSize}
+          letterSpacing={titleMetrics.letterSpacing}
+          color="currentColor"
+          accentColor="currentColor"
+          reveal="letter"
+          intro="type"
+          introDuration={1.1}
+          reach={240}
+          softness={0.85}
+          lineStyle="solid"
+          dashLength={4}
+          dashGap={2}
+          strokeWidth={1.5}
+          specks={2}
+          speed={1}
+          bounce={0.4}
+          align="center"
+          clickKick
+          draggable
+          selection
+          labels
+          sweep
+          guides={false}
+          style={{ width: "100%", height: "100%" }}
+        />
       </div>
     </section>
   );

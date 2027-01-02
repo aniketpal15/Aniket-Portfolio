@@ -3,32 +3,30 @@
 
 .header {
   position: fixed;
-  top: 1.5rem;
+  top: clamp(0.75rem, 1.5vw, 1.5rem);
   left: 0;
   right: 0;
   z-index: $z-navbar;
-  padding-inline: clamp(1.25rem, 4vw, 2rem);
+  padding-inline: clamp(0.875rem, 3vw, 3rem);
   pointer-events: none;
-
-  @include respond-below($bp-sm) {
-    top: 0.85rem;
-    padding-inline: 1rem;
-  }
+  overflow: visible;
 }
 
 .navContainer {
-  max-width: 1200px;
+  width: min(100%, 1200px);
   margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+  overflow: visible;
 }
 
 .brand {
   pointer-events: auto;
+  flex: 0 0 auto;
   font-family: $font-display;
-  font-size: 1.5rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   color: $text-primary;
@@ -44,58 +42,49 @@
 }
 
 .centerPill {
-  @include glass-panel(9999px);
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
 
-  @include respond-below($bp-md) {
-    display: none;
+  :global(.gooey-nav__list) {
+    flex-wrap: nowrap;
   }
 }
 
-.link {
-  padding: 0.38rem 0.95rem;
-  border-radius: 9999px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: $text-secondary;
-  transition: color 0.15s ease;
-
-  &:hover {
-    color: $text-primary;
-  }
+.gooeyNav {
+  max-width: 100%;
 }
 
 .rightActions {
   pointer-events: auto;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: clamp(0.35rem, 0.8vw, 0.65rem);
+  overflow: visible;
 }
 
 .ctaBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.52rem 1.05rem;
+  gap: clamp(0.3rem, 0.45vw, 0.45rem);
+  padding: clamp(0.4rem, 0.5vw, 0.52rem) clamp(0.7rem, 1.05vw, 1.05rem);
   color: #f5f5f5;
-  font-size: 0.82rem;
+  font-size: clamp(0.72rem, 0.82vw, 0.82rem);
   font-weight: 500;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
     background: rgba($accent-cyan, 0.1);
     border-color: $accent-cyan;
-  }
-
-  @include respond-below($bp-sm) {
-    padding: 0.42rem 0.8rem;
-    font-size: 0.76rem;
-    gap: 0.35rem;
   }
 }
 
@@ -105,59 +94,131 @@
   justify-content: center;
   width: 38px;
   height: 38px;
+  flex: 0 0 38px;
   border-radius: 9999px;
-  border: 1px solid $glass-border;
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(38, 35, 46, 0.66);
   color: $text-primary;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+}
 
-  @include respond-below($bp-md) {
-    display: inline-flex;
-  }
+.mobileBackdrop {
+  display: none;
 }
 
 .mobileDrawer {
-  @include glass-panel(24px);
   position: fixed;
-  top: 5.25rem;
-  left: 1rem;
-  right: 1rem;
+  top: clamp(4.2rem, 8vw, 5.25rem);
+  left: clamp(0.75rem, 3vw, 1.5rem);
+  right: clamp(0.75rem, 3vw, 1.5rem);
   z-index: $z-drawer;
-  padding: 1.5rem;
+  padding: clamp(0.85rem, 3vw, 1.35rem);
   max-height: calc(100dvh - 6rem);
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background: rgba(16, 15, 22, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 24px 70px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-  @include respond-below($bp-sm) {
-    top: 4.35rem;
-    padding: 1.2rem;
-    gap: 0.75rem;
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 }
 
 .mobileLink {
-  font-family: $font-display;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: $text-primary;
-  min-height: 44px;
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  padding-block: 0.45rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  min-height: 44px;
+  padding: 0.65rem 0.8rem;
+  border-radius: 999px;
+  color: $text-primary;
+  font-family: $font-display;
+  font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobileLinkContent {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.mobileActivePill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: #f4f4f5;
+  box-shadow: 0 8px 24px -14px rgba(255, 255, 255, 0.65);
+}
+
+.mobileLinkActive {
+  color: #18161d;
 }
 
 .mobileCta {
-  margin-top: 0.5rem;
   display: inline-flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.25rem;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
   border-radius: 9999px;
-  font-weight: 600;
   color: $accent-cyan;
+  font-weight: 600;
   border: 1px solid rgba($accent-cyan, 0.45);
   background: rgba($accent-cyan, 0.1);
+}
+
+@media (max-width: 767px) {
+  .header {
+    top: clamp(0.65rem, 2.5vw, 0.95rem);
+    padding-inline: clamp(0.75rem, 3vw, 1.25rem);
+  }
+
+  .centerPill {
+    display: none;
+  }
+
+  .menuBtn {
+    display: inline-flex;
+  }
+
+  .mobileBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: calc($z-drawer - 1);
+    display: block;
+    border: 0;
+    background: rgba(0, 0, 0, 0.18);
+    cursor: default;
+  }
+}
+
+@media (max-width: 419px) {
+  .ctaBtn {
+    display: none;
+  }
+
+  .mobileDrawer {
+    top: 4.2rem;
+  }
+}
+
+@media (min-width: 420px) and (max-width: 767px) {
+  .mobileCta {
+    display: none;
+  }
 }
