@@ -265,6 +265,7 @@ function CardAssembly({
   });
   const entryPending = useRef(true);
   const entryStartedAt = useRef<number | null>(null);
+  const mobileTapRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -383,6 +384,10 @@ function CardAssembly({
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     const p = physics.current;
+    if (mobile) {
+      mobileTapRef.current = { x: e.clientX, y: e.clientY };
+      return;
+    }
     const localHit = cardGroupRef.current
       ? cardGroupRef.current.worldToLocal(e.point.clone())
       : new THREE.Vector3(e.point.x - p.x, e.point.y - p.y, 0);
@@ -397,6 +402,19 @@ function CardAssembly({
     onDraggingChange(true);
   };
 
+  const handleMobilePointerUp = (e: ThreeEvent<PointerEvent>) => {
+    if (!mobile || !mobileTapRef.current) return;
+    const start = mobileTapRef.current;
+    mobileTapRef.current = null;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 8) {
+      physics.current.targetFlipY = physics.current.targetFlipY === 0 ? Math.PI : 0;
+    }
+  };
+
+  const handleMobilePointerCancel = () => {
+    if (mobile) mobileTapRef.current = null;
+  };
+
   const handlePointerMoveLocal = (e: ThreeEvent<PointerEvent>) => {
     const p = physics.current;
     p.hoverX = THREE.MathUtils.clamp((e.point.x - p.x) / (CARD_W / 2), -1, 1);
@@ -407,6 +425,24 @@ function CardAssembly({
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const p = physics.current;
+
+    if (mobile) {
+      const flipForce = (p.targetFlipY - p.currentFlipY) * 110 - p.flipVel * 12;
+      p.flipVel += flipForce * dt;
+      p.currentFlipY += p.flipVel * dt;
+      p.x = 0;
+      p.y = REST_Y;
+      p.vx = 0;
+      p.vy = 0;
+      p.rx = 0;
+      p.rz = 0;
+      p.ry = p.currentFlipY;
+      if (cardGroupRef.current) {
+        cardGroupRef.current.position.set(0, REST_Y, 0);
+        cardGroupRef.current.rotation.set(0, p.currentFlipY, 0);
+      }
+      return;
+    }
 
     if (entryPending.current) {
       entryPending.current = false;
@@ -538,21 +574,25 @@ function CardAssembly({
   });
 
   return (
-    <group scale={mobile ? 1.32 : 1}>
+    <group scale={mobile ? 1.15 : 1}>
       {/* Dynamic Lanyard Strap */}
-      <mesh ref={ribbonMeshRef} geometry={ribbonGeom}>
-        <meshStandardMaterial
-          map={lanyardTex}
-          roughness={0.62}
-          metalness={0.18}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
+      {!mobile ? (
+        <mesh ref={ribbonMeshRef} geometry={ribbonGeom}>
+          <meshStandardMaterial
+            map={lanyardTex}
+            roughness={0.62}
+            metalness={0.18}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ) : null}
 
       {/* Hanging 3D Card + Gunmetal Clasp */}
       <group
         ref={cardGroupRef}
         onPointerDown={handlePointerDown}
+        onPointerUp={mobile ? handleMobilePointerUp : undefined}
+        onPointerCancel={mobile ? handleMobilePointerCancel : undefined}
         onPointerMove={handlePointerMoveLocal}
         onPointerOver={() => {
           physics.current.isHovered = true;
@@ -564,7 +604,7 @@ function CardAssembly({
         }}
       >
         {/* Brushed Gunmetal Clasp & D-Ring */}
-        <group position={[0, CARD_H / 2 + 0.04, 0]}>
+        {!mobile ? <group position={[0, CARD_H / 2 + 0.04, 0]}>
           <mesh position={[0, 0.08, 0]}>
             <boxGeometry args={[0.19, 0.13, 0.08]} />
             <meshStandardMaterial
@@ -581,7 +621,7 @@ function CardAssembly({
               roughness={0.18}
             />
           </mesh>
-        </group>
+        </group> : null}
 
         {/* Extruded 3D Card Rim / Body */}
         <mesh geometry={bodyGeom}>
@@ -677,16 +717,17 @@ export default function LanyardIDCard3D({
       style={
         isCompact
           ? {
-              width: isMobile ? "min(92vw, 360px)" : "100%",
+              width: isMobile ? "clamp(188px, 52vw, 224px)" : "100%",
               height: isMobile
-                ? "var(--mobile-lanyard-render-height, clamp(330px, 52svh, 390px))"
+                ? "var(--mobile-lanyard-render-height, clamp(250px, 38svh, 290px))"
                 : "100%",
               top: 0,
-              left: isMobile ? "50%" : 0,
+              right: isMobile ? "var(--mobile-card-right, clamp(12px, 4vw, 18px))" : undefined,
+              left: isMobile ? "auto" : 0,
               position: "absolute",
-              transform: isMobile ? "translateX(-50%)" : undefined,
+              transform: undefined,
               zIndex: 5,
-              cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
+              cursor: isMobile ? "pointer" : isDragging ? "grabbing" : isHovered ? "grab" : "auto",
               touchAction: "pan-y",
             }
           : {
@@ -706,7 +747,7 @@ export default function LanyardIDCard3D({
         dpr={[1, 2]}
         camera={
           isMobile
-            ? { position: [0, -0.16, 7.6], fov: 34 }
+            ? { position: [0, -0.16, 6.2], fov: 34 }
             : isCompact
               ? { position: [0, -0.35, 10.8], fov: 36 }
             : { position: [0, -0.07, 9.02], fov: 35 }

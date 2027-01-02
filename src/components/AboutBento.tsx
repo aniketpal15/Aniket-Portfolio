@@ -74,6 +74,9 @@ export default function AboutBento() {
             <span className={styles.stageHint}>
               Drag to swing • Click to flip
             </span>
+            <span className={styles.mobileStageHint} aria-hidden="true">
+              Click to flip
+            </span>
           </div>
         </div>
 

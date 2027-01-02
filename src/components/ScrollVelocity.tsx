@@ -156,7 +156,17 @@ function VelocityText({
   const directionFactor = useRef(1);
   const pace = useRef(1);
   const fling = useRef(0);
-  const drag = useRef({ active: false, pointerId: -1, lastX: 0, lastTime: 0, velocity: 0, travel: 0 });
+  const drag = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocity: 0,
+    travel: 0,
+    lockedHorizontal: false
+  });
 
   const x = useTransform(baseX, (value) => `${copyWidth ? wrap(-copyWidth, 0, value) : 0}px`);
 
@@ -201,12 +211,19 @@ function VelocityText({
     const grab = drag.current;
     grab.active = true;
     grab.pointerId = event.pointerId;
+    grab.startX = event.clientX;
+    grab.startY = event.clientY;
     grab.lastX = event.clientX;
     grab.lastTime = event.timeStamp;
     grab.velocity = 0;
     grab.travel = 0;
+    grab.lockedHorizontal = event.pointerType === 'mouse';
     fling.current = 0;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture can fail when a browser window loses focus mid-gesture.
+    }
     event.currentTarget.style.cursor = 'grabbing';
   };
 
@@ -217,6 +234,16 @@ function VelocityText({
       handlePointerUp(event);
       return;
     }
+    if (event.pointerType === 'touch' && !grab.lockedHorizontal) {
+      const fromStartX = event.clientX - grab.startX;
+      const fromStartY = event.clientY - grab.startY;
+      if (Math.abs(fromStartX) > 6 && Math.abs(fromStartX) >= Math.abs(fromStartY)) {
+        grab.lockedHorizontal = true;
+      } else {
+        return;
+      }
+    }
+    if (grab.lockedHorizontal) event.preventDefault();
     const dx = event.clientX - grab.lastX;
     const dt = Math.max(event.timeStamp - grab.lastTime, 4);
     grab.lastX = event.clientX;
@@ -232,8 +259,12 @@ function VelocityText({
     grab.active = false;
     fling.current = event.timeStamp - grab.lastTime > 90 ? 0 : Math.max(-5000, Math.min(5000, grab.velocity));
     grab.velocity = 0;
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    try {
+      if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Capture may already have been released by the browser.
     }
     event.currentTarget.style.cursor = 'grab';
   };
@@ -255,8 +286,8 @@ function VelocityText({
   ));
 
   const typeStyle: React.CSSProperties = {
-    ...(fontSize !== undefined ? { fontSize: typeof fontSize === 'number' ? `${fontSize}px` : fontSize } : {}),
-    ...(fontWeight !== undefined ? { fontWeight } : {}),
+    ...(fontSize !== undefined ? { '--sv-font-size': typeof fontSize === 'number' ? `${fontSize}px` : fontSize } : {}),
+    ...(fontWeight !== undefined ? { '--sv-font-weight': fontWeight } : {}),
     ...(color ? { color } : {}),
     ...(outline ? OUTLINE_STYLE : {})
   };
@@ -271,8 +302,18 @@ function VelocityText({
       onPointerCancel={draggable ? handlePointerUp : undefined}
       onLostPointerCapture={draggable ? handleLostPointerCapture : undefined}
       onDragStart={(event) => event.preventDefault()}
+      onClickCapture={(event) => {
+        if (drag.current.travel > 6) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        drag.current.travel = 0;
+      }}
     >
-      <motion.div className={scrollerClassName} style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle }}>
+      <motion.div
+        className={`${scrollerClassName}${outline ? ' scroll-velocity__scroller--outline' : ''}`}
+        style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle }}
+      >
         {copies}
       </motion.div>
     </div>
