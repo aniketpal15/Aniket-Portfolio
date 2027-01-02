@@ -132,7 +132,7 @@ export default function AboutBento() {
           damping={0.5}
           elasticity={0.55}
           breeze={isMobile ? 0 : 0.5}
-          interactive={!isMobile}
+          interactive={true}
           mobileLocked={isMobile}
           intro={!isMobile}
           getPlacement={getPlacement}

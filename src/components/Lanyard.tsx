@@ -1504,9 +1504,28 @@ const Lanyard = ({
           sim.grab = null;
           placeHanging(sim, layout, false);
         }
+      } else {
+        const body = sim.body;
+        const spin = body.angular.y;
+        const accel = current.twist * (sim.turn - sim.twist) - current.twistDamping * spin;
+        body.angular.y += accel * dt;
+        body.angular.y *= Math.exp(-current.angularDrag * dt);
+        sim.twist += body.angular.y * dt;
+        body.quaternion.setFromAxisAngle(scratch.a.set(0, 1, 0), sim.twist);
+        const settled = Math.abs(sim.turn - sim.twist) < 1e-3 && Math.abs(body.angular.y) < 1e-3;
+        if (settled) {
+          sim.twist = sim.turn;
+          body.angular.y = 0;
+          body.quaternion.setFromAxisAngle(scratch.a.set(0, 1, 0), sim.turn);
+          sim.calm += dt;
+        } else {
+          sim.calm = 0;
+        }
       }
       render();
-      const resting = s.mobileLocked || (sim.calm > 1.2 && !sim.grab && current.breeze === 0);
+      const resting = s.mobileLocked
+        ? sim.calm > 0.2
+        : sim.calm > 1.2 && !sim.grab && current.breeze === 0;
       if (visible && !resting) raf = requestAnimationFrame(tick);
     };
 
@@ -1520,6 +1539,7 @@ const Lanyard = ({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let activePointerId: number | null = null;
+    let mobileTap: { id: number; x: number; y: number; time: number; point: THREE.Vector3 } | null = null;
     let ownedCursor = '';
 
     const toPointer = (event: Point) => {
@@ -1582,7 +1602,7 @@ const Lanyard = ({
 
     const onPointerDown = (event: PointerEvent) => {
       const s = settingsRef.current!;
-      if (!s.interactive || s.mobileLocked || event.button !== 0) return;
+      if (!s.interactive || event.button !== 0) return;
       if (isIgnoredTarget(event.target)) return;
       const rect = canvas.getBoundingClientRect();
       if (
@@ -1596,6 +1616,16 @@ const Lanyard = ({
       if (!toPointer(event)) return;
       const hit = pickCard();
       if (!hit) return;
+      if (s.mobileLocked) {
+        mobileTap = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          time: performance.now(),
+          point: hit.point.clone()
+        };
+        return;
+      }
       sim.grab = {
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
@@ -1616,6 +1646,11 @@ const Lanyard = ({
     const onPointerMove = (event: PointerEvent) => {
       const s = settingsRef.current!;
       if (!s.interactive || s.mobileLocked) {
+        if (mobileTap && event.pointerId === mobileTap.id) {
+          if (Math.hypot(event.clientX - mobileTap.x, event.clientY - mobileTap.y) > 10) {
+            mobileTap = null;
+          }
+        }
         if (ownedCursor) setCursor('');
         return;
       }
@@ -1643,6 +1678,19 @@ const Lanyard = ({
     };
 
     const onPointerUp = (event: PointerEvent) => {
+      if (mobileTap && event.pointerId === mobileTap.id) {
+        const tap = mobileTap;
+        mobileTap = null;
+        if (
+          event.type === 'pointerup' &&
+          Math.hypot(event.clientX - tap.x, event.clientY - tap.y) <= 10 &&
+          performance.now() - tap.time < 450
+        ) {
+          flip(tap.point);
+          start();
+        }
+        return;
+      }
       if (!sim.grab || (activePointerId !== null && event.pointerId !== activePointerId)) return;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
@@ -1651,6 +1699,7 @@ const Lanyard = ({
     };
 
     const onBlur = () => {
+      mobileTap = null;
       if (!sim.grab && !ownedCursor) return;
       press = null;
       hovering = false;
@@ -1685,7 +1734,11 @@ const Lanyard = ({
         if (!sim.grab) {
           frameView();
           if (settingsRef.current?.mobileLocked) {
+            const savedTurn = sim.turn;
             placeHanging(sim, layout, false);
+            sim.turn = savedTurn;
+            sim.twist = savedTurn;
+            sim.body.quaternion.setFromAxisAngle(scratch.a.set(0, 1, 0), savedTurn);
           }
           render();
         }
