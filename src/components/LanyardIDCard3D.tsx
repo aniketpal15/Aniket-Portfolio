@@ -227,9 +227,11 @@ function CardAssembly({
   entryTrigger,
   onDraggingChange,
   onHoverChange,
+  mobile = false,
 }: LanyardIDCard3DProps & {
   onDraggingChange: (dragging: boolean) => void;
   onHoverChange: (hovered: boolean) => void;
+  mobile?: boolean;
 }) {
   const cardGroupRef = useRef<THREE.Group>(null);
   const ribbonMeshRef = useRef<THREE.Mesh>(null);
@@ -489,15 +491,16 @@ function CardAssembly({
         claspLocalTop.add(cardGroupRef.current.position);
       }
 
-      const p0 = new THREE.Vector3(0, LANYARD_ANCHOR_Y, -0.04);
+      const anchorY = mobile ? 2.45 : LANYARD_ANCHOR_Y;
+      const p0 = new THREE.Vector3(0, anchorY, -0.04);
       const p1 = new THREE.Vector3(
         claspLocalTop.x * 0.35,
-        THREE.MathUtils.lerp(LANYARD_ANCHOR_Y, claspLocalTop.y, 0.35),
+        THREE.MathUtils.lerp(anchorY, claspLocalTop.y, 0.35),
         -0.02
       );
       const p2 = new THREE.Vector3(
         claspLocalTop.x * 0.75,
-        THREE.MathUtils.lerp(LANYARD_ANCHOR_Y, claspLocalTop.y, 0.72),
+        THREE.MathUtils.lerp(anchorY, claspLocalTop.y, 0.72),
         claspLocalTop.z * 0.6
       );
 
@@ -535,7 +538,7 @@ function CardAssembly({
   });
 
   return (
-    <>
+    <group scale={mobile ? 1.32 : 1}>
       {/* Dynamic Lanyard Strap */}
       <mesh ref={ribbonMeshRef} geometry={ribbonGeom}>
         <meshStandardMaterial
@@ -619,7 +622,7 @@ function CardAssembly({
           />
         </mesh>
       </group>
-    </>
+    </group>
   );
 }
 
@@ -674,11 +677,14 @@ export default function LanyardIDCard3D({
       style={
         isCompact
           ? {
-              width: "100%",
-              height: "100%",
+              width: isMobile ? "min(92vw, 360px)" : "100%",
+              height: isMobile
+                ? "var(--mobile-lanyard-render-height, clamp(330px, 52svh, 390px))"
+                : "100%",
               top: 0,
-              left: 0,
+              left: isMobile ? "50%" : 0,
               position: "absolute",
+              transform: isMobile ? "translateX(-50%)" : undefined,
               zIndex: 5,
               cursor: isDragging ? "grabbing" : isHovered ? "grab" : "auto",
               touchAction: "pan-y",
@@ -700,7 +706,7 @@ export default function LanyardIDCard3D({
         dpr={[1, 2]}
         camera={
           isMobile
-            ? { position: [0, -0.2, 9.1], fov: 34 }
+            ? { position: [0, -0.16, 7.6], fov: 34 }
             : isCompact
               ? { position: [0, -0.35, 10.8], fov: 36 }
             : { position: [0, -0.07, 9.02], fov: 35 }
@@ -727,6 +733,7 @@ export default function LanyardIDCard3D({
             frontImage={frontImage}
             backImage={backImage}
             entryTrigger={entryTrigger}
+            mobile={isMobile}
             onDraggingChange={setIsDragging}
             onHoverChange={setIsHovered}
           />
