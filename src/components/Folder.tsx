@@ -46,6 +46,7 @@ export interface FolderProps {
   zoomOnClick?: boolean;
   peek?: boolean;
   intro?: boolean;
+  introTrigger?: number;
   tilt?: number;
   bounce?: number;
   speed?: number;
@@ -268,6 +269,7 @@ interface Engine {
   select: (index: number) => void;
   blur: () => boolean;
   resetOutside: () => void;
+  replayIntro: () => void;
 }
 
 const TAU = Math.PI * 2;
@@ -1081,6 +1083,7 @@ const Folder = ({
   zoomOnClick = true,
   peek = true,
   intro = true,
+  introTrigger,
   tilt = 0.5,
   bounce = 0.4,
   speed = 1,
@@ -1655,7 +1658,14 @@ const Folder = ({
       const unfold = isBook ? clamp(-theta / 180, 0, 1) : 0;
       const shift = (w / 2) * unfold * (1 - state.anchor.value);
       const zoom = (1 + state.lift.value * 0.012) * state.squash.value * (0.94 + 0.06 * state.appear);
-      root.style.opacity = state.appear < 0.999 ? state.appear.toFixed(3) : '';
+      if (state.appear < 0.999) {
+        const t = state.appear;
+        root.style.transform = `translateY(${((1 - t) * 28).toFixed(2)}px)`;
+        root.style.filter = `brightness(${(0.28 + t * 0.72).toFixed(3)})`;
+      } else {
+        root.style.transform = '';
+        root.style.filter = '';
+      }
       const desk = chain(
         move(pivotX, pivotY),
         turnX(state.rx.value),
@@ -2005,7 +2015,8 @@ const Folder = ({
     let introFallbackTimer: number | null = null;
     if (settingsRef.current.intro && !reduce) {
       state.intro.phase = 'wait';
-      root.style.opacity = '0';
+      root.style.transform = 'translateY(28px)';
+      root.style.filter = 'brightness(0.28)';
       if (typeof IntersectionObserver === 'undefined') {
         beginIntro();
       } else {
@@ -2066,6 +2077,22 @@ const Folder = ({
         });
         syncOutside();
         wake();
+      },
+      replayIntro: () => {
+        const s = settingsRef.current;
+        if (!s.intro || reduce || s.open || state.drag?.active) return;
+        if (introFallbackTimer !== null) {
+          window.clearTimeout(introFallbackTimer);
+          introFallbackTimer = null;
+        }
+        observer?.disconnect();
+        state.intro.opening = false;
+        state.intro.phase = 'run';
+        state.intro.start = performance.now() / 1000;
+        state.appear = 0;
+        root.style.transform = 'translateY(28px)';
+        root.style.filter = 'brightness(0.28)';
+        wake();
       }
     };
     wake();
@@ -2084,6 +2111,16 @@ const Folder = ({
       engineRef.current = null;
     };
   }, []);
+
+  const prevIntroTriggerRef = useRef(introTrigger);
+  useEffect(() => {
+    if (introTrigger === undefined || introTrigger === prevIntroTriggerRef.current) {
+      prevIntroTriggerRef.current = introTrigger;
+      return;
+    }
+    prevIntroTriggerRef.current = introTrigger;
+    engineRef.current?.replayIntro();
+  }, [introTrigger]);
 
   useEffect(() => {
     if (!glass) return undefined;

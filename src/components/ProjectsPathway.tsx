@@ -14,7 +14,7 @@ import {
   ArrowUpRight,
   ExternalLink,
   Github,
-  Layers,
+  Monitor,
   X,
 } from "lucide-react";
 import {
@@ -29,8 +29,6 @@ interface DomainFolderDef {
   step: string;
   label: string;
   subtitle: string;
-  coverColor: string;
-  accentColor: string;
   ids: string[];
 }
 
@@ -53,6 +51,27 @@ interface ModalState {
 }
 
 const DEFAULT_GITHUB_URL = "https://github.com/aniketpal15";
+const FOLDER_COLOR = "#eab308";
+const PAPER_COLOR = "#e0e0e4";
+
+/**
+ * Paste custom live deployment URLs and screenshot paths (e.g. "/projects/ubotrax.png")
+ * for any project below. Unspecified fields automatically fall back to portfolio.ts.
+ */
+const PROJECT_MEDIA_OVERRIDES: Record<
+  string,
+  { deployUrl?: string; previewImage?: string }
+> = {
+  ubotrax: {},
+  "rna-seq-cancer-predictor": {},
+  "weather-vista": {},
+  "blue-mug-cafe": {},
+  "photography-portfolio": {},
+  "across-the-street": {},
+  aichatbot: {},
+  "stock-trading-platform": {},
+  "student-grade-tracker": {},
+};
 
 const DOMAIN_DEFS: DomainFolderDef[] = [
   {
@@ -60,8 +79,6 @@ const DOMAIN_DEFS: DomainFolderDef[] = [
     step: "01",
     label: "AI & SaaS",
     subtitle: "ML, APIs & Multi-Tenant",
-    coverColor: "#1a1f32",
-    accentColor: "#00f0ff",
     ids: ["ubotrax", "rna-seq-cancer-predictor", "weather-vista"],
   },
   {
@@ -69,8 +86,6 @@ const DOMAIN_DEFS: DomainFolderDef[] = [
     step: "02",
     label: "Web & 3D",
     subtitle: "Editorial & Hospitality UI",
-    coverColor: "#1d1a33",
-    accentColor: "#6f5bff",
     ids: ["blue-mug-cafe", "photography-portfolio", "across-the-street"],
   },
   {
@@ -78,17 +93,23 @@ const DOMAIN_DEFS: DomainFolderDef[] = [
     step: "03",
     label: "Java Systems",
     subtitle: "OOP, NLP & Analytics",
-    coverColor: "#172329",
-    accentColor: "#22d3ee",
     ids: ["aichatbot", "stock-trading-platform", "student-grade-tracker"],
   },
 ];
 
-function getEmbedUrl(project: ShowcaseProject): string {
-  if (project.deployUrl.includes("streamlit.app")) {
-    return `${project.deployUrl.replace(/\/$/, "")}/?embed=true`;
+function resolveProjectMedia(project: ShowcaseProject) {
+  const override = PROJECT_MEDIA_OVERRIDES[project.id];
+  return {
+    deployUrl: override?.deployUrl ?? project.deployUrl,
+    previewImage: override?.previewImage ?? project.previewImage,
+  };
+}
+
+function getEmbedUrl(deployUrl: string): string {
+  if (deployUrl.includes("streamlit.app")) {
+    return `${deployUrl.replace(/\/$/, "")}/?embed=true`;
   }
-  return project.deployUrl;
+  return deployUrl;
 }
 
 function toRectSnapshot(rect: DOMRect): RectSnapshot {
@@ -126,6 +147,7 @@ export default function ProjectsPathway() {
   const totalProjects = FEATURED_SHOWCASE_PROJECTS.length;
 
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const [hoveredFolderId, setHoveredFolderId] = useState<string | null>(null);
   const [closingFolderId, setClosingFolderId] = useState<string | null>(null);
   const [folderSize, setFolderSize] = useState<number>(1.08);
   const [modalState, setModalState] = useState<ModalState | null>(null);
@@ -133,13 +155,68 @@ export default function ProjectsPathway() {
     "screenshot"
   );
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [introTrigger, setIntroTrigger] = useState(0);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const closingTimerRef = useRef<number | null>(null);
   const modalTimerRef = useRef<number | null>(null);
   const lastTriggerIdRef = useRef<string | null>(null);
+  const hasSeenOnceRef = useRef(false);
+  const hasExitedRef = useRef(false);
+  const lastReplayAtRef = useRef(0);
+  const openFolderIdRef = useRef<string | null>(null);
+  const hasModalRef = useRef(false);
+
+  openFolderIdRef.current = openFolderId;
+  hasModalRef.current = Boolean(modalState);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            if (hasSeenOnceRef.current) {
+              hasExitedRef.current = true;
+            }
+            continue;
+          }
+
+          if (entry.intersectionRatio < 0.15) continue;
+
+          if (!hasSeenOnceRef.current) {
+            hasSeenOnceRef.current = true;
+            hasExitedRef.current = false;
+            continue;
+          }
+
+          if (
+            hasExitedRef.current &&
+            openFolderIdRef.current === null &&
+            !hasModalRef.current
+          ) {
+            const now = Date.now();
+            if (now - lastReplayAtRef.current >= 600) {
+              hasExitedRef.current = false;
+              lastReplayAtRef.current = now;
+              if (!reducedMotion) {
+                setIntroTrigger((c) => c + 1);
+              }
+            }
+          }
+        }
+      },
+      { threshold: [0, 0.15] }
+    );
+
+    observer.observe(sectionEl);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -168,7 +245,6 @@ export default function ProjectsPathway() {
         const slotW = (width - 32) / 2;
         nextSize = Math.min(1.06, Math.max(0.82, (slotW - 20) / (224 * 1.48)));
       } else {
-        // Keep spread cards within narrow mobile viewport width
         nextSize = Math.min(0.92, Math.max(0.72, (vw - 36) / (224 * 1.72)));
       }
 
@@ -248,9 +324,10 @@ export default function ProjectsPathway() {
         ? toRectSnapshot(cardEl.getBoundingClientRect())
         : fallbackRect;
 
+      const media = resolveProjectMedia(project);
       lastTriggerIdRef.current = project.id;
       setVisualMode(
-        project.previewImage
+        media.previewImage
           ? "screenshot"
           : project.iframeSupported
             ? "live"
@@ -308,7 +385,7 @@ export default function ProjectsPathway() {
       window.clearTimeout(modalTimerRef.current);
     }
 
-    const duration = reducedMotion ? 160 : 390;
+    const duration = reducedMotion ? 160 : 330;
     modalTimerRef.current = window.setTimeout(() => {
       setModalState(null);
       document.body.style.overflow = "";
@@ -324,38 +401,36 @@ export default function ProjectsPathway() {
     }, duration);
   }, [reducedMotion]);
 
-  const stepModalProject = useCallback(
-    (delta: number) => {
-      setModalState((prev) => {
-        if (!prev || prev.phase === "closing") return prev;
-        const list = prev.folder.items;
-        const currentIdx = list.findIndex((p) => p.id === prev.project.id);
-        if (currentIdx === -1 || list.length <= 1) return prev;
-        const nextIdx = (currentIdx + delta + list.length) % list.length;
-        const nextProject = list[nextIdx];
-        lastTriggerIdRef.current = nextProject.id;
-        setVisualMode(
-          nextProject.previewImage
-            ? "screenshot"
-            : nextProject.iframeSupported
-              ? "live"
-              : "screenshot"
-        );
-        const liveCard = cardRefs.current.get(nextProject.id);
-        const nextRect = liveCard
-          ? toRectSnapshot(liveCard.getBoundingClientRect())
-          : prev.originRect;
-        return {
-          ...prev,
-          project: nextProject,
-          originRect: nextRect,
-        };
-      });
-    },
-    []
-  );
+  const stepModalProject = useCallback((delta: number) => {
+    setModalState((prev) => {
+      if (!prev || prev.phase === "closing") return prev;
+      const list = prev.folder.items;
+      const currentIdx = list.findIndex((p) => p.id === prev.project.id);
+      if (currentIdx === -1 || list.length <= 1) return prev;
+      const nextIdx = (currentIdx + delta + list.length) % list.length;
+      const nextProject = list[nextIdx];
+      const nextMedia = resolveProjectMedia(nextProject);
+      lastTriggerIdRef.current = nextProject.id;
+      setVisualMode(
+        nextMedia.previewImage
+          ? "screenshot"
+          : nextProject.iframeSupported
+            ? "live"
+            : "screenshot"
+      );
+      const liveCard = cardRefs.current.get(nextProject.id);
+      const nextRect = liveCard
+        ? toRectSnapshot(liveCard.getBoundingClientRect())
+        : prev.originRect;
+      return {
+        ...prev,
+        project: nextProject,
+        originRect: nextRect,
+      };
+    });
+  }, []);
 
-  // Keyboard handling for full-viewport modal & Escape to close open folder
+  // Keyboard handling for modal & Escape to close/unhighlight open folder
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (modalState) {
@@ -374,6 +449,7 @@ export default function ProjectsPathway() {
 
       if (e.key === "Escape" && openFolderId) {
         handleFolderToggle(openFolderId, false);
+        setHoveredFolderId(null);
       }
     };
 
@@ -389,107 +465,144 @@ export default function ProjectsPathway() {
 
   const buildFolderItems = useCallback(
     (folder: DomainFolder): FolderEntry[] =>
-      folder.items.map((project) => (
-        <div
-          key={project.id}
-          ref={(el) => {
-            if (el) cardRefs.current.set(project.id, el);
-            else cardRefs.current.delete(project.id);
-          }}
-          className={styles.fileCard}
-          style={
-            {
-              "--folder-accent": folder.accentColor,
-            } as React.CSSProperties
-          }
-        >
-          {project.previewImage ? (
-            <>
-              <img
-                src={project.previewImage}
-                alt={project.title}
-                draggable={false}
-                loading="lazy"
-                className={styles.fileCardImg}
-              />
-              <div className={styles.fileCardScrim} />
-            </>
-          ) : (
-            <div className={styles.fileCardFallback}>
-              <Layers size={14} className={styles.fileCardFallbackIcon} />
-              <span className={styles.fileCardFallbackText}>
-                {project.highlights[0] ?? project.category}
-              </span>
+      folder.items.map((project) => {
+        const media = resolveProjectMedia(project);
+        return (
+          <div
+            key={project.id}
+            ref={(el) => {
+              if (el) cardRefs.current.set(project.id, el);
+              else cardRefs.current.delete(project.id);
+            }}
+            className={styles.fileCard}
+          >
+            {/* Miniature 16:9 Browser Screenshot Frame */}
+            <div className={styles.fileCardBrowser}>
+              <div className={styles.fileCardChrome}>
+                <span className={styles.fileCardChromeDot} />
+                <span className={styles.fileCardChromeDot} />
+                <span className={styles.fileCardChromeDot} />
+              </div>
+              <div className={styles.fileCardThumb}>
+                {media.previewImage ? (
+                  <img
+                    src={media.previewImage}
+                    alt={project.title}
+                    draggable={false}
+                    loading="lazy"
+                    className={styles.fileCardImg}
+                  />
+                ) : (
+                  <div className={styles.fileCardThumbPlaceholder}>
+                    <Monitor
+                      size={15}
+                      className={styles.fileCardPlaceholderIcon}
+                    />
+                    <span className={styles.fileCardPlaceholderText}>
+                      {project.category}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
 
-          <div className={styles.fileCardBody}>
-            <div className={styles.fileCardTopRow}>
-              <span className={styles.fileCardStep}>{project.step}</span>
-              <span className={styles.fileCardExpandCue}>Expand ↗</span>
-            </div>
-            <div className={styles.fileCardTitle}>{project.title}</div>
-            <div className={styles.fileCardTags}>
-              {project.stack.slice(0, 2).map((tech) => (
-                <span key={tech} className={styles.fileCardTag}>
-                  {tech}
-                </span>
-              ))}
+            {/* White Paper Card Details */}
+            <div className={styles.fileCardBody}>
+              <div className={styles.fileCardTopRow}>
+                <span className={styles.fileCardStep}>{project.step}</span>
+                <span className={styles.fileCardExpandCue}>Expand ↗</span>
+              </div>
+              <div className={styles.fileCardTitle}>{project.title}</div>
+              <p className={styles.fileCardDesc}>{project.description}</p>
+              <div className={styles.fileCardTags}>
+                {project.stack.slice(0, 2).map((tech) => (
+                  <span key={tech} className={styles.fileCardTag}>
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )),
+        );
+      }),
     []
   );
 
-  // Compute FLIP transform for portal panel
+  // Compute FLIP transform for centered 90%-95% floating modal window
   const getFlipPanelStyle = (state: ModalState): React.CSSProperties => {
     if (reducedMotion || state.phase === "open") {
       return {
         transform: "translate3d(0px, 0px, 0) scale(1, 1)",
-        borderRadius: "0px",
         opacity: reducedMotion && state.phase !== "open" ? 0 : 1,
       };
     }
 
     const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
     const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-    const sx = Math.max(0.05, state.originRect.width / vw);
-    const sy = Math.max(0.05, state.originRect.height / vh);
+    const panelW = vw < 768 ? vw * 0.94 : Math.min(vw * 0.94, 1540);
+    const panelH = vw < 768 ? vh * 0.92 : Math.min(vh * 0.92, 920);
+
+    const originCx = state.originRect.left + state.originRect.width / 2;
+    const originCy = state.originRect.top + state.originRect.height / 2;
+    const dx = originCx - vw / 2;
+    const dy = originCy - vh / 2;
+    const sx = Math.max(0.08, state.originRect.width / panelW);
+    const sy = Math.max(0.08, state.originRect.height / panelH);
 
     return {
-      transform: `translate3d(${state.originRect.left}px, ${state.originRect.top}px, 0) scale(${sx}, ${sy})`,
-      borderRadius: "14px",
-      opacity: state.phase === "closing" ? 0.92 : 1,
+      transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`,
+      opacity: state.phase === "closing" ? 0.9 : 1,
     };
   };
 
+  const activeMedia = modalState
+    ? resolveProjectMedia(modalState.project)
+    : null;
+
   return (
     <section
+      ref={sectionRef}
       id="projects"
       className={styles.projectsSection}
       aria-label="Featured Projects"
       onClick={(e) => {
         if (modalState) return;
         const target = e.target as Element | null;
-        if (!target?.closest("[data-folder-slot]") && openFolderId) {
-          handleFolderToggle(openFolderId, false);
+        if (!target?.closest("[data-folder-slot]")) {
+          if (openFolderId) handleFolderToggle(openFolderId, false);
+          setHoveredFolderId(null);
         }
       }}
     >
       <div className={styles.header}>
         <h2 className={styles.title}>Featured Projects</h2>
-        <p className={styles.subtitle}>
-          Explore builds organized by domain — click a folder to open, then
-          click any file to expand full screen.
-        </p>
+        <div className={styles.subtitleRow}>
+          <p className={styles.subtitle}>
+            Explore builds organized by domain — click a folder to open, then
+            click any file to expand full screen.
+          </p>
+          <a
+            href="https://github.com/aniketpal15?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.actionBtn}
+          >
+            <span>Explore All {totalProjects} Repos</span>
+            <ArrowUpRight size={14} />
+          </a>
+        </div>
       </div>
 
       <div ref={stageRef} className={styles.folderGrid}>
         {folders.map((folder, colIdx) => {
           const isOpen = openFolderId === folder.id;
+          const isHovered = hoveredFolderId === folder.id;
           const isClosing = closingFolderId === folder.id;
-          const isDimmed = Boolean(openFolderId && !isOpen);
+          const activeFocusId = openFolderId ?? hoveredFolderId;
+          const isFocused = activeFocusId === folder.id;
+          const isReceded = Boolean(
+            activeFocusId && activeFocusId !== folder.id
+          );
           const countLabel = `${String(folder.items.length).padStart(2, "0")} PROJECTS`;
 
           return (
@@ -497,16 +610,14 @@ export default function ProjectsPathway() {
               key={folder.id}
               data-folder-slot={folder.id}
               data-col-idx={colIdx}
-              className={`${styles.folderSlot} ${
-                isOpen ? styles.folderSlotOpen : ""
-              } ${isClosing ? styles.folderSlotClosing : ""} ${
-                isDimmed ? styles.folderSlotDimmed : ""
-              }`}
-              style={
-                {
-                  "--folder-accent": folder.accentColor,
-                } as React.CSSProperties
+              onMouseEnter={() => setHoveredFolderId(folder.id)}
+              onMouseLeave={() =>
+                setHoveredFolderId((curr) => (curr === folder.id ? null : curr))
               }
+              className={`${styles.folderSlot} ${isOpen ? styles.folderSlotOpen : ""
+                } ${isHovered ? styles.folderSlotHovered : ""} ${isFocused ? styles.folderSlotFocused : ""
+                } ${isClosing ? styles.folderSlotClosing : ""} ${isReceded ? styles.folderSlotReceded : ""
+                }`}
             >
               <Folder
                 items={buildFolderItems(folder)}
@@ -514,8 +625,8 @@ export default function ProjectsPathway() {
                 mode="flap"
                 variant="solid"
                 layout="spread"
-                color={folder.coverColor}
-                paperColor="#0e101a"
+                color={FOLDER_COLOR}
+                paperColor={PAPER_COLOR}
                 tabPosition="right"
                 openOn="click"
                 size={folderSize}
@@ -524,6 +635,7 @@ export default function ProjectsPathway() {
                 bounce={0.55}
                 peek
                 intro
+                introTrigger={introTrigger}
                 draggable
                 zoomOnClick={false}
                 closeOnOutsideClick={false}
@@ -533,7 +645,6 @@ export default function ProjectsPathway() {
                   handleFolderToggle(folder.id, nextOpen)
                 }
                 onItemClick={(_, idx) => {
-                  // Closed folder: open folder first rather than jumping straight to fullscreen
                   if (!isOpen) {
                     handleFolderToggle(folder.id, true);
                     return;
@@ -546,11 +657,7 @@ export default function ProjectsPathway() {
                 className={styles.domainFolder}
               />
 
-              <div
-                className={`${styles.folderMeta} ${
-                  isOpen ? styles.folderMetaHidden : ""
-                }`}
-              >
+              <div className={styles.folderMeta}>
                 <span className={styles.folderCountPill}>{countLabel}</span>
                 <span className={styles.folderDomainSub}>{folder.subtitle}</span>
               </div>
@@ -559,60 +666,43 @@ export default function ProjectsPathway() {
         })}
       </div>
 
-      <div className={styles.footerCtaWrap}>
-        <a
-          href="https://github.com/aniketpal15?tab=repositories"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.allReposLink}
-        >
-          <span>VIEW ALL {totalProjects} REPOS ON GITHUB</span>
-          <ArrowUpRight size={14} />
-        </a>
-      </div>
-
       {modalState &&
+        activeMedia &&
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className={`${styles.viewerPortal} ${
-              modalState.phase === "open" ? styles.viewerPortalOpen : ""
-            }`}
+            className={`${styles.viewerPortal} ${modalState.phase === "open" ? styles.viewerPortalOpen : ""
+              }`}
             data-lenis-prevent
             role="dialog"
             aria-modal="true"
             aria-label={`${modalState.project.title} details`}
-            style={
-              {
-                "--viewer-accent": modalState.folder.accentColor,
-              } as React.CSSProperties
-            }
           >
             <div
-              className={`${styles.viewerBackdrop} ${
-                modalState.phase === "open" ? styles.viewerBackdropOpen : ""
-              }`}
+              className={`${styles.viewerBackdrop} ${modalState.phase === "open" ? styles.viewerBackdropOpen : ""
+                }`}
               onClick={closeViewer}
             />
 
             <div
-              className={`${styles.viewerPanel} ${
-                modalState.phase === "open" ? styles.viewerPanelOpen : ""
-              } ${reducedMotion ? styles.viewerPanelReduced : ""}`}
+              className={`${styles.viewerPanel} ${modalState.phase === "open" ? styles.viewerPanelOpen : ""
+                } ${reducedMotion ? styles.viewerPanelReduced : ""}`}
               style={getFlipPanelStyle(modalState)}
+              onClick={(e) => e.stopPropagation()}
             >
               <div
-                className={`${styles.viewerInner} ${
-                  modalState.phase === "open" ? styles.viewerInnerVisible : ""
-                }`}
+                className={`${styles.viewerInner} ${modalState.phase === "open" ? styles.viewerInnerVisible : ""
+                  }`}
               >
-                {/* Sticky Top Bar */}
+                {/* Sticky Top Header */}
                 <header className={styles.viewerTopBar}>
                   <div className={styles.viewerTopLeft}>
-                    <span className={styles.viewerDomainBadge}>
+                    <span className={styles.viewerFolderDot} aria-hidden="true" />
+                    <span className={styles.viewerDomainTitle}>
                       {modalState.folder.label}
                     </span>
-                    <span className={styles.viewerStepCounter}>
+                    <span className={styles.viewerDomainMeta}>
+                      {modalState.folder.subtitle} ·{" "}
                       {String(
                         modalState.folder.items.findIndex(
                           (p) => p.id === modalState.project.id
@@ -630,7 +720,7 @@ export default function ProjectsPathway() {
                       ref={closeButtonRef}
                       type="button"
                       onClick={closeViewer}
-                      className={styles.viewerCloseBtn}
+                      className={`${styles.actionBtn} ${styles.viewerCloseBtn}`}
                       aria-label="Close project viewer"
                     >
                       <X size={18} />
@@ -641,59 +731,58 @@ export default function ProjectsPathway() {
                 {/* Main Scrollable Body */}
                 <div className={styles.viewerBody}>
                   <div className={styles.viewerGrid}>
-                    {/* Visual Showcase Area */}
+                    {/* Left: Exact 16:9 Browser Frame */}
                     <div className={styles.viewerVisualCol}>
-                      {modalState.project.previewImage &&
-                        modalState.project.iframeSupported && (
-                          <div className={styles.viewerToggleRow}>
-                            <button
-                              type="button"
-                              onClick={() => setVisualMode("screenshot")}
-                              className={`${styles.viewerToggleBtn} ${
-                                visualMode === "screenshot"
-                                  ? styles.viewerToggleBtnActive
-                                  : ""
-                              }`}
-                            >
-                              Screenshot
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setVisualMode("live")}
-                              className={`${styles.viewerToggleBtn} ${
-                                visualMode === "live"
-                                  ? styles.viewerToggleBtnActive
-                                  : ""
-                              }`}
-                            >
-                              Live Preview
-                            </button>
-                          </div>
-                        )}
-
                       <div className={styles.viewerBrowserFrame}>
                         <div className={styles.viewerBrowserChrome}>
-                          <span className={styles.viewerDot} />
-                          <span className={styles.viewerDot} />
-                          <span className={styles.viewerDot} />
+                          <div className={styles.viewerChromeDots}>
+                            <span className={styles.viewerDot} />
+                            <span className={styles.viewerDot} />
+                            <span className={styles.viewerDot} />
+                          </div>
                           <span className={styles.viewerBrowserUrl}>
-                            {modalState.project.deployUrl}
+                            {activeMedia.deployUrl}
                           </span>
+                          {activeMedia.previewImage &&
+                            modalState.project.iframeSupported && (
+                              <div className={styles.viewerToggleRow}>
+                                <button
+                                  type="button"
+                                  onClick={() => setVisualMode("screenshot")}
+                                  className={`${styles.actionBtn} ${styles.viewerToggleBtn} ${visualMode === "screenshot"
+                                      ? styles.viewerToggleBtnActive
+                                      : ""
+                                    }`}
+                                >
+                                  Screenshot
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setVisualMode("live")}
+                                  className={`${styles.actionBtn} ${styles.viewerToggleBtn} ${visualMode === "live"
+                                      ? styles.viewerToggleBtnActive
+                                      : ""
+                                    }`}
+                                >
+                                  Live Preview
+                                </button>
+                              </div>
+                            )}
                         </div>
 
                         <div className={styles.viewerBrowserStage}>
                           {modalState.project.iframeSupported &&
-                          (visualMode === "live" ||
-                            !modalState.project.previewImage) ? (
+                            (visualMode === "live" ||
+                              !activeMedia.previewImage) ? (
                             <iframe
-                              src={getEmbedUrl(modalState.project)}
+                              src={getEmbedUrl(activeMedia.deployUrl)}
                               title={modalState.project.title}
                               className={styles.viewerIframe}
                               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                             />
-                          ) : modalState.project.previewImage ? (
+                          ) : activeMedia.previewImage ? (
                             <img
-                              src={modalState.project.previewImage}
+                              src={activeMedia.previewImage}
                               alt={`${modalState.project.title} preview`}
                               className={styles.viewerScreenshot}
                             />
@@ -716,7 +805,7 @@ export default function ProjectsPathway() {
                       </div>
                     </div>
 
-                    {/* Details & Links Panel */}
+                    {/* Right: Scrollable Details & Links */}
                     <div className={styles.viewerDetailsCol}>
                       <span className={styles.viewerCategoryTag}>
                         {modalState.project.step} ·{" "}
@@ -756,14 +845,12 @@ export default function ProjectsPathway() {
                       </div>
 
                       <div className={styles.viewerActions}>
-                        {!modalState.project.deployUrl.includes(
-                          "github.com"
-                        ) && (
+                        {!activeMedia.deployUrl.includes("github.com") && (
                           <a
-                            href={modalState.project.deployUrl}
+                            href={activeMedia.deployUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={styles.viewerPrimaryBtn}
+                            className={`${styles.actionBtn} ${styles.viewerActionBtn}`}
                           >
                             <span>Live Site</span>
                             <ExternalLink size={15} />
@@ -775,7 +862,7 @@ export default function ProjectsPathway() {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={styles.viewerSecondaryBtn}
+                          className={`${styles.actionBtn} ${styles.viewerActionBtn}`}
                         >
                           <Github size={16} />
                           <span>View on GitHub</span>
@@ -801,7 +888,7 @@ export default function ProjectsPathway() {
                         <button
                           type="button"
                           onClick={() => stepModalProject(-1)}
-                          className={styles.viewerNavBtn}
+                          className={`${styles.actionBtn} ${styles.viewerNavBtn}`}
                         >
                           <ArrowLeft size={15} />
                           <span className={styles.viewerNavLabel}>
@@ -811,7 +898,7 @@ export default function ProjectsPathway() {
                         <button
                           type="button"
                           onClick={() => stepModalProject(1)}
-                          className={styles.viewerNavBtn}
+                          className={`${styles.actionBtn} ${styles.viewerNavBtn}`}
                         >
                           <span className={styles.viewerNavLabel}>
                             Next: {nextProject.title}

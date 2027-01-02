@@ -24,7 +24,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
@@ -38,6 +38,15 @@
   margin: 0;
 }
 
+.subtitleRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
 .subtitle {
   font-size: 0.96rem;
   line-height: 1.5;
@@ -46,7 +55,53 @@
   max-width: 62ch;
 }
 
-/* Folder Stage Grid — strictly overflow: visible so spread cards never clip */
+/* Unified Dark-to-Light-White Hover + Scale Button System */
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+      0 6px 16px -6px rgba(0, 0, 0, 0.65),
+      0 0 8px rgba(255, 255, 255, 0.05);
+    transform: scale(1.045);
+  }
+
+  &:active {
+    background: rgba(255, 255, 255, 0.19);
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 2px;
+  }
+}
+
+/* Folder Stage Grid — strictly overflow: visible */
 .folderGrid {
   width: 100%;
   display: grid;
@@ -72,24 +127,55 @@
 .folderSlot {
   position: relative;
   z-index: 1;
+  opacity: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1.1rem;
   overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
   transition:
-    opacity 300ms ease,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    filter 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.folderSlotDimmed {
-  opacity: 0.42;
-  transform: scale(0.96);
+.folderSlotReceded {
+  opacity: 1;
+  filter: brightness(0.42) saturate(0.55);
+  transform: translateY(10px) scale(0.955);
+
+  .folderCountPill {
+    color: #71717a;
+  }
+
+  .folderDomainSub {
+    color: #63636b;
+  }
 }
 
 .folderSlotClosing {
   z-index: 25;
+}
+
+.folderSlotHovered {
+  z-index: 30;
+}
+
+.folderSlotFocused {
+  opacity: 1;
+  transform: translateY(-8px) scale(1.03);
+  filter: brightness(1.02)
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.13))
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.08))
+    drop-shadow(0 16px 26px rgba(0, 0, 0, 0.8));
+
+  .folderCountPill {
+    color: #eab308;
+    border-color: #3f3f46;
+  }
 }
 
 .folderSlotOpen {
@@ -97,60 +183,94 @@
 
   @media (min-width: 1024px) {
     &[data-col-idx="0"] {
-      transform: translateX(18px);
+      transform: translate3d(18px, -8px, 0) scale(1.03);
     }
 
     &[data-col-idx="2"] {
-      transform: translateX(-18px);
+      transform: translate3d(-18px, -8px, 0) scale(1.03);
     }
   }
 }
 
-/* Scoped Obsidian Folder Overrides */
+/* Scoped 100% Solid Opaque #eab308 Yellow Folder + #ffffff White Paper Cards */
 .domainFolder {
-  filter: drop-shadow(0 28px 46px rgba(3, 3, 6, 0.85));
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.82));
+  -webkit-tap-highlight-color: transparent;
+
+  :global(.folder-stage),
+  :global(.folder-item) {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :global(.folder-stage:focus-visible .folder-focus) {
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 2;
+  }
+
+  :global(.folder-item:focus-visible) {
+    outline: 2px solid #09090b;
+    outline-offset: 2px;
+  }
+
+  :global(.folder-back-fill),
+  :global(.folder-face-inner) {
+    background: #ca8a04 !important;
+  }
 
   :global(.folder-tab-text) {
     font-family: $font-mono;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     font-size: calc(0.68rem * var(--folder-scale, 1));
-    color: $text-primary;
-    transition: color 200ms ease;
-  }
-
-  &:hover :global(.folder-tab-text),
-  :global(.folder-root[data-open]) :global(.folder-tab-text) {
-    color: var(--folder-accent, $accent-cyan);
+    font-weight: 700;
+    color: #0a0a0c !important;
   }
 
   :global(.folder-face-outer) {
+    background: #eab308 !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.09);
-    transition: box-shadow 240ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(161, 98, 7, 0.45);
   }
 
-  &:hover :global(.folder-face-outer),
-  :global(.folder-root[data-open]) :global(.folder-face-outer) {
+  /* Soft Neutral Gray File Cards — Tight Black Shadow & Dark Border on Hover/Focus/Active */
+  :global(.folder-root[data-open] .folder-item) {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(.folder-root[data-open] .folder-item:hover),
+  :global(.folder-root[data-open] .folder-item:focus-visible) {
+    z-index: 65 !important;
+  }
+
+  :global(.folder-root[data-open] .folder-item:hover) .fileCard,
+  :global(.folder-root[data-open] .folder-item:focus-visible) .fileCard {
+    transform: translateY(-10px) scale(1.045);
+    background: #e0e0e4;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.2),
-      inset 0 0 0 1px
-        color-mix(in srgb, var(--folder-accent, $accent-cyan) 42%, transparent);
+      0 16px 32px -10px rgba(0, 0, 0, 0.82),
+      0 6px 14px -6px rgba(0, 0, 0, 0.52),
+      0 0 0 1.5px rgba(10, 10, 12, 0.85);
+  }
+
+  :global(.folder-root[data-open] .folder-item:active) .fileCard {
+    transform: translateY(-5px) scale(1.02);
+    background: #d4d4d9;
+    box-shadow:
+      0 12px 24px -8px rgba(0, 0, 0, 0.88),
+      0 0 0 1.5px rgba(10, 10, 12, 0.9);
   }
 }
 
 .folderMeta {
+  opacity: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.32rem;
   text-align: center;
-  transition: opacity 200ms ease;
-}
-
-.folderMetaHidden {
-  opacity: 0.35;
 }
 
 .folderCountPill {
@@ -158,9 +278,9 @@
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--folder-accent, $accent-cyan);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+  background: #101014;
+  border: 1px solid #27272a;
   border-radius: 9999px;
   padding: 0.2rem 0.65rem;
 }
@@ -168,104 +288,108 @@
 .folderDomainSub {
   font-family: $font-sans;
   font-size: 0.82rem;
-  color: $text-secondary;
+  color: #a1a1aa;
 }
 
-/* File Cards inside Folder */
+/* 100% Opaque #e0e0e4 Light Neutral Gray Paper File Cards inside Folder */
 .fileCard {
   position: relative;
   width: 100%;
   height: 100%;
-  background: #0b0d17;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #e0e0e4;
+  border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: inherit;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
   box-sizing: border-box;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
 
-  &:hover,
-  &:focus-visible {
-    border-color: color-mix(
-      in srgb,
-      var(--folder-accent, $accent-cyan) 62%,
-      transparent
-    );
-    box-shadow: 0 0 18px
-      color-mix(in srgb, var(--folder-accent, $accent-cyan) 18%, transparent);
-  }
+.fileCardBrowser {
+  flex: none;
+  width: 100%;
+  background: #d4d4d9;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+  pointer-events: none;
+}
+
+.fileCardChrome {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  background: #d4d4d8;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+}
+
+.fileCardChromeDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #a1a1aa;
+}
+
+.fileCardThumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #cfd0d5;
 }
 
 .fileCardImg {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: top;
+  display: block;
   pointer-events: none;
   user-select: none;
 }
 
-.fileCardScrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(6, 8, 16, 0.96) 18%,
-    rgba(6, 8, 16, 0.64) 58%,
-    rgba(6, 8, 16, 0.2) 100%
-  );
-  pointer-events: none;
-}
-
-.fileCardFallback {
-  position: absolute;
-  inset: 0;
-  padding: 0.62rem;
+.fileCardThumbPlaceholder {
+  width: 100%;
+  height: 100%;
+  padding: 0.35rem 0.45rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
   background:
-    radial-gradient(
-      circle at 82% 18%,
-      rgba($accent-indigo, 0.34),
-      transparent 60%
-    ),
-    radial-gradient(
-      circle at 18% 82%,
-      color-mix(in srgb, var(--folder-accent, $accent-cyan) 22%, transparent),
-      transparent 60%
-    ),
-    #0b0d17;
-  pointer-events: none;
+    radial-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px),
+    #cfd0d5;
+  background-size: 8px 8px;
 }
 
-.fileCardFallbackIcon {
-  color: var(--folder-accent, $accent-cyan);
-  opacity: 0.85;
+.fileCardPlaceholderIcon {
+  color: #52525b;
 }
 
-.fileCardFallbackText {
+.fileCardPlaceholderText {
   font-family: $font-mono;
-  font-size: 0.54rem;
-  line-height: 1.35;
-  color: rgba(243, 239, 247, 0.72);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: 0.44rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #52525b;
+  text-align: center;
 }
 
 .fileCardBody {
-  position: relative;
-  z-index: 2;
-  padding: 0.5rem 0.58rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.38rem 0.48rem 0.42rem;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  justify-content: space-between;
+  gap: 0.16rem;
+  background: #e0e0e4;
   pointer-events: none;
 }
 
@@ -273,20 +397,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 
 .fileCardStep {
   font-family: $font-mono;
-  font-size: 0.56rem;
-  font-weight: 600;
-  color: var(--folder-accent, $accent-cyan);
+  font-size: 0.48rem;
+  font-weight: 700;
+  color: #18181b;
+  background: #d0d0d6;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 9999px;
+  padding: 0.04rem 0.32rem;
 }
 
 .fileCardExpandCue {
   font-family: $font-mono;
-  font-size: 0.5rem;
-  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.45rem;
+  font-weight: 600;
+  color: #18181b;
   opacity: 0;
   transition: opacity 180ms ease;
 
@@ -297,72 +426,65 @@
 
 .fileCardTitle {
   font-family: $font-display;
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   font-weight: 700;
   line-height: 1.15;
-  color: $text-primary;
-  white-space: nowrap;
+  color: #0a0a0c;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+}
+
+.fileCardDesc {
+  margin: 0;
+  font-family: $font-sans;
+  font-size: 0.48rem;
+  line-height: 1.28;
+  color: #3f3f46;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .fileCardTags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  gap: 0.18rem;
 }
 
 .fileCardTag {
   font-family: $font-mono;
-  font-size: 0.48rem;
-  color: $text-secondary;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.44rem;
+  font-weight: 600;
+  color: #18181b;
+  background: #d0d0d6;
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 9999px;
-  padding: 0.06rem 0.3rem;
+  padding: 0.04rem 0.28rem;
 }
 
-.footerCtaWrap {
-  margin-top: clamp(2rem, 4vw, 3rem);
-  display: flex;
-  justify-content: center;
-}
-
-.allReposLink {
-  @include glass-panel(9999px);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.52rem 1.05rem;
-  font-family: $font-mono;
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-  color: $text-secondary;
-
-  &:hover {
-    color: $accent-cyan;
-    border-color: rgba($accent-cyan, 0.4);
-  }
-}
-
-/* Full-Viewport (100vw x 100dvh) FLIP Portal Viewer */
+/* 90%-95% Floating Viewport Portal Modal (Zero Blue — Pure Obsidian Neutral) */
 .viewerPortal {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 9999;
   pointer-events: auto;
 }
 
 .viewerBackdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: rgba(3, 3, 6, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(3, 3, 6, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   opacity: 0;
-  transition: opacity 360ms ease;
+  transition: opacity 320ms ease;
 }
 
 .viewerBackdropOpen {
@@ -370,35 +492,38 @@
 }
 
 .viewerPanel {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100dvh;
-  transform-origin: top left;
+  position: relative;
+  width: min(94vw, 1540px);
+  height: min(92dvh, 920px);
+  transform-origin: center center;
   background:
     radial-gradient(
-      circle at 18% 12%,
-      color-mix(in srgb, var(--viewer-accent, $accent-cyan) 12%, transparent),
-      transparent 48%
+      circle at 12% 10%,
+      rgba(255, 255, 255, 0.03),
+      transparent 46%
     ),
-    radial-gradient(
-      circle at 85% 88%,
-      rgba($accent-indigo, 0.14),
-      transparent 52%
-    ),
-    #05060b;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+    #0b0b0e;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 36px 90px -16px rgba(0, 0, 0, 0.96),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
   overflow: hidden;
-  will-change: transform, border-radius;
+  will-change: transform, opacity;
   transition:
-    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
 
   &:not(.viewerPanelOpen) {
     transition:
-      transform 380ms cubic-bezier(0.4, 0, 0.2, 1),
-      border-radius 380ms cubic-bezier(0.4, 0, 0.2, 1);
+      transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 220ms ease;
+  }
+
+  @media (max-width: 767px) {
+    width: 94vw;
+    height: 92dvh;
+    border-radius: 16px;
   }
 }
 
@@ -412,7 +537,7 @@
   display: flex;
   flex-direction: column;
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(8px);
   transition:
     opacity 200ms ease,
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -421,7 +546,7 @@
 .viewerInnerVisible {
   opacity: 1;
   transform: translateY(0);
-  transition-delay: 160ms;
+  transition-delay: 140ms;
 }
 
 .viewerTopBar {
@@ -430,48 +555,55 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem clamp(1rem, 3vw, 2.25rem);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(5, 6, 11, 0.85);
-  backdrop-filter: blur(12px);
+  padding: 0.85rem clamp(1rem, 2.5vw, 1.85rem);
+  background: #0d0d11;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .viewerTopLeft,
 .viewerTopRight {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.65rem;
+  min-width: 0;
 }
 
-.viewerDomainBadge {
+.viewerFolderDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #eab308;
+}
+
+.viewerDomainTitle {
+  flex: none;
   font-family: $font-mono;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--viewer-accent, $accent-cyan);
-  background: color-mix(
-    in srgb,
-    var(--viewer-accent, $accent-cyan) 10%,
-    transparent
-  );
-  border: 1px solid
-    color-mix(in srgb, var(--viewer-accent, $accent-cyan) 32%, transparent);
-  border-radius: 9999px;
-  padding: 0.24rem 0.72rem;
+  color: #f5f5f7;
 }
 
-.viewerStepCounter {
+.viewerDomainMeta {
   font-family: $font-mono;
   font-size: 0.72rem;
-  color: $text-secondary;
+  color: #a1a1aa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 639px) {
+    display: none;
+  }
 }
 
 .viewerEscPill {
   font-family: $font-mono;
   font-size: 0.66rem;
-  color: $text-muted;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #a1a1aa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 6px;
   padding: 0.18rem 0.45rem;
 
@@ -483,27 +615,7 @@
 .viewerCloseBtn {
   width: 36px;
   height: 36px;
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: $text-primary;
-  cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease,
-    color 180ms ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba($accent-cyan, 0.45);
-    color: $accent-cyan;
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.55);
-    outline-offset: 2px;
-  }
+  padding: 0;
 }
 
 .viewerBody {
@@ -511,71 +623,62 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
 }
 
 .viewerGrid {
-  max-width: 1360px;
-  margin-inline: auto;
+  width: 100%;
+  height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
-  gap: clamp(1.5rem, 3.5vw, 3rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-items: center;
 
   @media (max-width: 1023px) {
+    height: auto;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
+    align-items: start;
+    gap: 1.35rem;
   }
 }
 
 .viewerVisualCol {
+  min-width: 0;
+  min-height: 0;
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.viewerToggleRow {
-  display: inline-flex;
-  align-self: flex-start;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.viewerToggleBtn {
-  padding: 0.34rem 0.85rem;
-  border-radius: 9999px;
-  border: none;
-  background: transparent;
-  color: $text-secondary;
-  font-family: $font-mono;
-  font-size: 0.72rem;
-  cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-.viewerToggleBtnActive {
-  background: rgba(255, 255, 255, 0.12);
-  color: $text-primary;
+  align-items: center;
+  justify-content: center;
 }
 
 .viewerBrowserFrame {
-  border-radius: 16px;
+  width: 100%;
+  max-width: min(100%, calc((min(92dvh, 920px) - 210px) * 16 / 9));
+  border-radius: 14px;
   overflow: hidden;
-  background: #080a12;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+  background: #09090c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+
+  @media (max-width: 1023px) {
+    max-width: 100%;
+  }
 }
 
 .viewerBrowserChrome {
   display: flex;
   align-items: center;
-  gap: 0.42rem;
-  padding: 0.6rem 0.9rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  background: #101014;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.viewerChromeDots {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
 }
 
 .viewerDot {
@@ -586,20 +689,42 @@
 }
 
 .viewerBrowserUrl {
-  margin-left: 0.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: $font-mono;
   font-size: 0.7rem;
-  color: $text-muted;
+  color: #a1a1aa;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.viewerToggleRow {
+  flex: none;
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.viewerToggleBtn {
+  padding: 0.24rem 0.68rem;
+  font-size: 0.68rem;
+}
+
+.viewerToggleBtnActive {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Exact 1920x1080 (16:9) Browser Screen Rectangle */
 .viewerBrowserStage {
+  aspect-ratio: 16 / 9;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  background: #05060b;
+  max-height: 100%;
+  height: auto;
+  margin: 0 auto;
   overflow: hidden;
+  background: #09090c;
 }
 
 .viewerScreenshot {
@@ -620,36 +745,31 @@
 .viewerArchFallback {
   width: 100%;
   height: 100%;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background:
     radial-gradient(
-      circle at 80% 20%,
-      rgba($accent-indigo, 0.28),
+      circle at 80% 18%,
+      rgba(255, 255, 255, 0.05),
       transparent 55%
     ),
-    radial-gradient(
-      circle at 20% 85%,
-      color-mix(in srgb, var(--viewer-accent, $accent-cyan) 16%, transparent),
-      transparent 55%
-    ),
-    #060811;
+    #09090c;
 }
 
 .viewerArchCategory {
   font-family: $font-mono;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
-  color: var(--viewer-accent, $accent-cyan);
+  color: #a1a1aa;
 }
 
 .viewerArchTitle {
   font-family: $font-display;
-  font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
   font-weight: 700;
-  color: $text-primary;
+  color: #f4f4f6;
 }
 
 .viewerArchHighlights {
@@ -661,44 +781,51 @@
   gap: 0.45rem;
   font-family: $font-mono;
   font-size: 0.78rem;
-  color: $text-secondary;
+  color: #d4d4d8;
 }
 
 .viewerDetailsCol {
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 1.25rem 1.35rem;
+  border-radius: 14px;
+  background: #0f0f13;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1rem;
 }
 
 .viewerCategoryTag {
   font-family: $font-mono;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   letter-spacing: 0.07em;
-  color: var(--viewer-accent, $accent-cyan);
+  color: #a1a1aa;
   text-transform: uppercase;
 }
 
 .viewerTitle {
   margin: 0;
   font-family: $font-display;
-  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: $text-primary;
+  color: #f5f5f7;
 }
 
 .viewerDescription {
   margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.65;
-  color: $text-secondary;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: #d4d4d8;
 }
 
 .viewerBlock {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .viewerBlockLabel {
@@ -707,7 +834,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: $text-muted;
+  color: #71717a;
 }
 
 .viewerHighlightsList {
@@ -715,73 +842,41 @@
   padding-left: 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.42rem;
-  font-size: 0.9rem;
+  gap: 0.38rem;
+  font-size: 0.88rem;
   line-height: 1.5;
-  color: $text-primary;
+  color: #f4f4f6;
 }
 
 .viewerStackChips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 
 .viewerStackChip {
   font-family: $font-mono;
-  font-size: 0.74rem;
-  color: $text-primary;
+  font-size: 0.72rem;
+  color: #e4e4e7;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
-  padding: 0.28rem 0.72rem;
+  padding: 0.25rem 0.68rem;
 }
 
 .viewerActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.35rem;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
 }
 
-.viewerPrimaryBtn,
-.viewerSecondaryBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.72rem 1.25rem;
-  border-radius: 9999px;
-  font-family: $font-mono;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 180ms ease, background-color 180ms ease,
-    border-color 180ms ease, color 180ms ease;
+.viewerActionBtn {
+  padding: 0.68rem 1.2rem;
+  font-size: 0.76rem;
 
   @media (max-width: 639px) {
     flex: 1 1 auto;
-  }
-}
-
-.viewerPrimaryBtn {
-  background: $text-primary;
-  color: #030306;
-
-  &:hover {
-    background: var(--viewer-accent, $accent-cyan);
-    transform: translateY(-1px);
-  }
-}
-
-.viewerSecondaryBtn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: $text-primary;
-
-  &:hover {
-    border-color: var(--viewer-accent, $accent-cyan);
-    color: var(--viewer-accent, $accent-cyan);
   }
 }
 
@@ -791,30 +886,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem clamp(1rem, 3vw, 2.25rem);
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(5, 6, 11, 0.9);
+  padding: 0.8rem clamp(1rem, 2.5vw, 1.85rem);
+  background: #0d0d11;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .viewerNavBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: $text-secondary;
-  font-family: $font-mono;
+  padding: 0.42rem 0.85rem;
   font-size: 0.72rem;
-  cursor: pointer;
   max-width: 46%;
-  transition: color 180ms ease, border-color 180ms ease;
-
-  &:hover {
-    color: $text-primary;
-    border-color: var(--viewer-accent, $accent-cyan);
-  }
 }
 
 .viewerNavLabel {
@@ -824,10 +904,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .folderSlot,
-  .domainFolder :global(.folder-tab-text),
-  .domainFolder :global(.folder-face-outer),
-  .folderMeta,
+  .folderSlot {
+    transition: filter 220ms ease;
+    transform: none !important;
+  }
+
+  .actionBtn,
   .fileCard,
   .viewerBackdrop,
   .viewerInner {

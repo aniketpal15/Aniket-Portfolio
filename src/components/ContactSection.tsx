@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { Mail, Send } from "lucide-react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Mail } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import SpotlightCard from "./SpotlightCard";
+import SlingButton from "./SlingButton";
 import styles from "./ContactSection.module.scss";
 
 export default function ContactSection() {
@@ -11,24 +12,40 @@ export default function ContactSection() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isSent, setIsSent] = useState(false);
   const [statusText, setStatusText] = useState("");
   const [isError, setIsError] = useState(false);
+  const [invalidField, setInvalidField] = useState<
+    "name" | "email" | "message" | null
+  >(null);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setStatusText("");
-    setIsError(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const sentTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (sentTimerRef.current !== null) {
+        window.clearTimeout(sentTimerRef.current);
+      }
+    };
+  }, []);
+
+  const submitContactAsync = async (
+    payloadName: string,
+    payloadEmail: string,
+    payloadMessage: string
+  ) => {
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          email,
+          name: payloadName,
+          email: payloadEmail,
           subject: "Portfolio Contact Inquiry",
-          message,
+          message: payloadMessage,
         }),
       });
       const data = await res.json();
@@ -43,6 +60,13 @@ export default function ContactSection() {
         setName("");
         setEmail("");
         setMessage("");
+        setIsSent(true);
+        if (sentTimerRef.current !== null) {
+          window.clearTimeout(sentTimerRef.current);
+        }
+        sentTimerRef.current = window.setTimeout(() => {
+          setIsSent(false);
+        }, 3000);
       }
     } catch {
       setIsError(true);
@@ -50,6 +74,52 @@ export default function ContactSection() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSlingSend = (): boolean => {
+    if (submitting) return false;
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2) {
+      setIsError(true);
+      setInvalidField("name");
+      setStatusText("Please enter your name (at least 2 characters).");
+      nameRef.current?.focus();
+      return false;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setIsError(true);
+      setInvalidField("email");
+      setStatusText("Please enter a valid email address.");
+      emailRef.current?.focus();
+      return false;
+    }
+
+    if (trimmedMessage.length < 10) {
+      setIsError(true);
+      setInvalidField("message");
+      setStatusText("Please enter a message (at least 10 characters).");
+      messageRef.current?.focus();
+      return false;
+    }
+
+    setInvalidField(null);
+    setIsError(false);
+    setStatusText("");
+    setIsSent(false);
+    setSubmitting(true);
+
+    void submitContactAsync(trimmedName, trimmedEmail, trimmedMessage);
+    return true;
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    handleSlingSend();
   };
 
   return (
@@ -77,18 +147,23 @@ export default function ContactSection() {
           </p>
         </div>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.rowTwo}>
             <label className={styles.field}>
               <span className={styles.label}>Name</span>
               <input
+                ref={nameRef}
                 type="text"
                 required
                 minLength={2}
                 placeholder="Your name or company"
                 className={styles.input}
+                data-invalid={invalidField === "name" ? "true" : undefined}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (invalidField === "name") setInvalidField(null);
+                }}
               />
             </label>
 
@@ -97,13 +172,18 @@ export default function ContactSection() {
               <div className={styles.inputWrap}>
                 <Mail size={17} aria-hidden="true" />
                 <input
+                  ref={emailRef}
                   type="email"
                   required
                   inputMode="email"
                   placeholder="you@company.com"
                   className={`${styles.input} ${styles.inputWithIcon}`}
+                  data-invalid={invalidField === "email" ? "true" : undefined}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (invalidField === "email") setInvalidField(null);
+                  }}
                 />
               </div>
             </label>
@@ -112,13 +192,18 @@ export default function ContactSection() {
           <label className={styles.field}>
             <span className={styles.label}>Message</span>
             <textarea
+              ref={messageRef}
               rows={4}
               required
               minLength={10}
               placeholder="Tell me about the role, project, or timeline..."
               className={styles.textarea}
+              data-invalid={invalidField === "message" ? "true" : undefined}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                if (invalidField === "message") setInvalidField(null);
+              }}
             />
           </label>
 
@@ -131,14 +216,41 @@ export default function ContactSection() {
             >
               {statusText}
             </span>
-            <button
-              type="submit"
-              className={styles.submitBtn}
-              disabled={submitting}
-            >
-              <span>{submitting ? "Sending..." : "Send Message"}</span>
-              <Send size={16} aria-hidden="true" />
-            </button>
+            <div className={styles.slingWrap}>
+              <SlingButton
+                onSend={handleSlingSend}
+                padColor="#f5f5f5"
+                iconColor="#18181b"
+                accentColor="#f5f5f5"
+                wellColor="#27272a"
+                bandColor="#52525b"
+                size={56}
+                strokeWidth={1.5}
+                armAt={40}
+                maxPull={130}
+                launchSpeed={2600}
+                recoil={0.3}
+                flight={80}
+                particles={14}
+                spread={60}
+                axis="any"
+                tapSends
+                disabled={submitting}
+                ariaLabel={
+                  submitting
+                    ? "Sending message"
+                    : isSent
+                      ? "Message sent"
+                      : "Send message"
+                }
+              />
+              <span
+                className={styles.slingLabel}
+                data-sent={isSent ? "true" : undefined}
+              >
+                {submitting ? "Sending..." : isSent ? "Sent" : "Drag to send"}
+              </span>
+            </div>
           </div>
         </form>
       </SpotlightCard>
