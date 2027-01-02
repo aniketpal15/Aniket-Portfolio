@@ -206,9 +206,11 @@ function VelocityText({
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!draggable || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (document.body.dataset.activeDrag === 'card' || document.documentElement.dataset.lanyardDragging === 'true') return;
     if (event.pointerType === 'mouse') event.preventDefault();
     event.stopPropagation();
     const grab = drag.current;
+    document.body.dataset.activeDrag = 'marquee';
     grab.active = true;
     grab.pointerId = event.pointerId;
     grab.startX = event.clientX;
@@ -230,6 +232,7 @@ function VelocityText({
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const grab = drag.current;
     if (!grab.active || event.pointerId !== grab.pointerId) return;
+    if (document.body.dataset.activeDrag !== 'marquee') return;
     if (event.pointerType === 'mouse' && event.buttons === 0) {
       handlePointerUp(event);
       return;
@@ -257,6 +260,9 @@ function VelocityText({
     const grab = drag.current;
     if (!grab.active || event.pointerId !== grab.pointerId) return;
     grab.active = false;
+    if (document.body.dataset.activeDrag === 'marquee') {
+      delete document.body.dataset.activeDrag;
+    }
     fling.current = event.timeStamp - grab.lastTime > 90 ? 0 : Math.max(-5000, Math.min(5000, grab.velocity));
     grab.velocity = 0;
     try {
@@ -272,6 +278,22 @@ function VelocityText({
   const handleLostPointerCapture = (event: React.PointerEvent<HTMLDivElement>) => {
     handlePointerUp(event);
   };
+
+  useEffect(() => {
+    if (!draggable) return;
+    const handleBlur = () => {
+      const grab = drag.current;
+      if (!grab.active) return;
+      grab.active = false;
+      grab.velocity = 0;
+      fling.current = 0;
+      if (document.body.dataset.activeDrag === 'marquee') {
+        delete document.body.dataset.activeDrag;
+      }
+    };
+    window.addEventListener('blur', handleBlur);
+    return () => window.removeEventListener('blur', handleBlur);
+  }, [draggable]);
 
   const copies = Array.from({ length: numCopies }, (_, index) => (
     <span

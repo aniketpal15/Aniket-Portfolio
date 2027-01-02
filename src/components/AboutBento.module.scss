@@ -10,7 +10,20 @@
   position: relative;
   z-index: $z-content;
   overflow-x: clip;
+  overflow-y: visible;
   background: transparent;
+}
+
+.lanyardOverlay {
+  position: absolute;
+  top: -320px;
+  bottom: -320px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 25;
+  pointer-events: none;
+  overflow: visible;
 }
 
 .aboutInner {
@@ -98,8 +111,8 @@
 .portraitStage {
   grid-column: span 5;
   position: relative;
-  z-index: 10;
-  pointer-events: auto;
+  z-index: 1;
+  pointer-events: none;
   height: 540px;
   min-height: 540px;
   overflow: visible;
@@ -123,26 +136,6 @@
     filter: blur(56px);
     z-index: 0;
   }
-}
-
-.stageHint {
-  position: absolute;
-  bottom: 2.4rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  font-family: $font-mono;
-  font-size: 0.5625rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.36);
-  pointer-events: none;
-  white-space: nowrap;
-  text-shadow: 0 1px 10px rgba(3, 3, 6, 0.95);
-}
-
-.mobileStageHint {
-  display: none;
 }
 
 .certHeader {
@@ -249,19 +242,6 @@
     margin-top: calc(clamp(28px, 5svh, 52px) - var(--cert-uplift));
   }
 
-  .stageHint {
-    top: 50%;
-    right: auto;
-    bottom: auto;
-    left: calc(50% + clamp(140px, 12vw, 170px));
-    transform: translateY(-50%) rotate(180deg);
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    z-index: 1;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    opacity: 0.6;
-  }
 }
 
 @media (min-width: 1025px) and (max-width: 1360px) {
@@ -275,19 +255,6 @@
     --about-to-stack-gap: clamp(110px, 14svh, 168px);
   }
 
-  .stageHint {
-    top: 50%;
-    right: auto;
-    bottom: auto;
-    left: calc(50% + clamp(110px, 16vw, 145px));
-    transform: translateY(-50%) rotate(180deg);
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    z-index: 1;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    opacity: 0.6;
-  }
 }
 
 @media (max-width: 767px) {
@@ -340,58 +307,14 @@
   }
 
   .portraitStage {
-    --mobile-lanyard-render-height: clamp(250px, 38svh, 290px);
-    --mobile-card-right: clamp(12px, 4vw, 18px);
-    height: clamp(230px, 38svh, 290px);
-    min-height: clamp(230px, 38svh, 290px);
+    height: clamp(270px, 40svh, 300px);
+    min-height: clamp(270px, 40svh, 300px);
     margin-top: clamp(8px, 1.4svh, 14px);
     overflow: visible;
   }
 
-  .stageHint {
-    display: none;
-    position: static;
-    left: auto;
-    top: auto;
-    right: auto;
-    bottom: 0.45rem;
-    transform: none;
-    writing-mode: horizontal-tb;
-    text-orientation: mixed;
-    z-index: 1;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    opacity: 0.6;
-  }
-
-  .mobileStageHint {
-    display: block;
-    position: absolute;
-    right: var(--mobile-card-right);
-    bottom: 0.45rem;
-    width: clamp(188px, 52vw, 224px);
-    z-index: 1;
-    font-family: $font-mono;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    text-transform: uppercase;
-    white-space: nowrap;
-    text-align: center;
-    opacity: 0.65;
-    pointer-events: none;
-    text-shadow: 0 1px 8px rgba(3, 3, 6, 0.9);
-  }
-
-  @media (max-width: 359px) {
-    .mobileStageHint {
-      font-size: 8px;
-      letter-spacing: 0.1em;
-    }
-  }
-
   .certHeader {
-    margin-top: clamp(-30px, -6vw, -12px);
+    margin-top: clamp(12px, 2svh, 20px);
     margin-bottom: 8px;
     padding-top: 0.75rem;
   }

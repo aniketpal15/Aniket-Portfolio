@@ -672,6 +672,7 @@ const DotGrid = ({
     };
 
     const onDown = (event: PointerEvent) => {
+      if (document.documentElement.dataset.lanyardDragging === 'true') return;
       const rawTarget = event.target;
       if (!settingsRef.current.clickShock || reduced) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
