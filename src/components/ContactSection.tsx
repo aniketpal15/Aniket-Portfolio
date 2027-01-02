@@ -149,10 +149,12 @@ export default function ContactSection() {
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.rowTwo}>
-            <label className={styles.field}>
+            <label className={styles.field} htmlFor="contact-name">
               <span className={styles.label}>Name</span>
               <input
                 ref={nameRef}
+                id="contact-name"
+                name="name"
                 type="text"
                 required
                 minLength={2}
@@ -167,12 +169,14 @@ export default function ContactSection() {
               />
             </label>
 
-            <label className={styles.field}>
+            <label className={styles.field} htmlFor="contact-email">
               <span className={styles.label}>Email</span>
               <div className={styles.inputWrap}>
                 <Mail size={17} aria-hidden="true" />
                 <input
                   ref={emailRef}
+                  id="contact-email"
+                  name="email"
                   type="email"
                   required
                   inputMode="email"
@@ -189,10 +193,12 @@ export default function ContactSection() {
             </label>
           </div>
 
-          <label className={styles.field}>
+          <label className={styles.field} htmlFor="contact-message">
             <span className={styles.label}>Message</span>
             <textarea
               ref={messageRef}
+              id="contact-message"
+              name="message"
               rows={4}
               required
               minLength={10}

@@ -311,10 +311,42 @@ const parseColor = (() => {
   let context: CanvasRenderingContext2D | null = null;
   const cache = new Map<string, Rgb>();
   return (value: string): Rgb => {
-    const key = String(value);
+    const key = String(value).trim();
     const cached = cache.get(key);
     if (cached) return cached;
     let rgb: Rgb = [61, 139, 255];
+
+    const hex = key.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+    if (hex) {
+      const raw = hex[1];
+      if (raw.length === 3 || raw.length === 4) {
+        rgb = [
+          parseInt(raw[0] + raw[0], 16),
+          parseInt(raw[1] + raw[1], 16),
+          parseInt(raw[2] + raw[2], 16)
+        ];
+      } else {
+        rgb = [
+          parseInt(raw.slice(0, 2), 16),
+          parseInt(raw.slice(2, 4), 16),
+          parseInt(raw.slice(4, 6), 16)
+        ];
+      }
+      cache.set(key, rgb);
+      return rgb;
+    }
+
+    const rgbMatch = key.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+    if (rgbMatch) {
+      rgb = [
+        clamp(Number(rgbMatch[1]), 0, 255),
+        clamp(Number(rgbMatch[2]), 0, 255),
+        clamp(Number(rgbMatch[3]), 0, 255)
+      ];
+      cache.set(key, rgb);
+      return rgb;
+    }
+
     if (typeof document !== 'undefined') {
       context ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
       if (context) {
@@ -974,7 +1006,7 @@ const renderItem = (item: FolderEntry): ReactNode => {
     if (item.image) {
       return (
         <div className="folder-photo">
-          <img src={item.image} alt={item.alt ?? item.title ?? ''} draggable={false} />
+          <img src={item.image} alt={item.alt ?? item.title ?? ''} loading="lazy" decoding="async" draggable={false} />
         </div>
       );
     }

@@ -125,6 +125,21 @@ export default function HeroSection() {
     let currentStrength = 0;
     let rafId = 0;
     let lastMoveTime = 0;
+    let inView = true;
+    let pageVisible = typeof document !== "undefined" ? !document.hidden : true;
+
+    const scheduleTick = () => {
+      if (!rafId && inView && pageVisible) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const stopTick = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
@@ -140,6 +155,7 @@ export default function HeroSection() {
         target.y = Math.max(0, Math.min(100, relY));
         targetStrength = 1;
         lastMoveTime = performance.now();
+        scheduleTick();
       } else {
         targetStrength = 0;
       }
@@ -150,6 +166,9 @@ export default function HeroSection() {
     };
 
     const tick = (now: number) => {
+      rafId = 0;
+      if (!inView || !pageVisible) return;
+
       if (isCoarsePointer) {
         if (tapSuitUp) {
           targetStrength = 1;
@@ -195,17 +214,55 @@ export default function HeroSection() {
         cyberImg.style.maskImage = maskValue;
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      // Pause rAF when idle on desktop; resume on next pointermove or coarse ambient sweep
+      if (isCoarsePointer || targetStrength > 0 || currentStrength >= 0.005) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = Boolean(entries[0]?.isIntersecting);
+              inView = visible;
+              if (visible) {
+                if (isCoarsePointer || targetStrength > 0 || currentStrength >= 0.005) {
+                  scheduleTick();
+                }
+              } else {
+                stopTick();
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(section);
+
+    const handleVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) {
+        if (isCoarsePointer || targetStrength > 0 || currentStrength >= 0.005) {
+          scheduleTick();
+        }
+      } else {
+        stopTick();
+      }
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     section.addEventListener("pointerleave", handlePointerLeave);
-    rafId = window.requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", handleVisibility);
+    if (isCoarsePointer) {
+      scheduleTick();
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopTick();
+      io?.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       section.removeEventListener("pointerleave", handlePointerLeave);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [tapSuitUp]);
 
@@ -249,12 +306,17 @@ export default function HeroSection() {
           <img
             src={PROFILE.portraits.heroCutout}
             alt="Aniket Pal dark-lit studio portrait"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
             className={styles.portraitImg}
           />
           <img
             ref={cyberLayerRef}
             src="/assets/images/optimized/2-hover-2.webp"
             alt=""
+            loading="eager"
+            decoding="async"
             className={styles.cyberPortraitImg}
           />
         </div>

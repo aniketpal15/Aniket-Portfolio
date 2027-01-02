@@ -109,11 +109,10 @@ export default function AboutBento() {
     <section ref={sectionRef} id="about" className={styles.section}>
       <div className={styles.lanyardOverlay} data-no-shock>
         <Lanyard
-          frontImage="/card-front.png"
-          backImage="/card-back.png"
+          frontImage="/assets/images/optimized/7.webp"
+          backImage="/assets/images/optimized/6.webp"
           frontFallback="/assets/images/optimized/7.webp"
           backFallback="/assets/images/optimized/6.webp"
-          strapImage="/band.png"
           cardTitle="Aniket Pal"
           cardSubtitle="B.Tech CSE • Class of 2029"
           imageFit="cover"

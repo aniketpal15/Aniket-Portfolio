@@ -490,6 +490,7 @@ export default function ProjectsPathway() {
                     alt={project.title}
                     draggable={false}
                     loading="lazy"
+                    decoding="async"
                     className={styles.fileCardImg}
                   />
                 ) : (
@@ -784,6 +785,8 @@ export default function ProjectsPathway() {
                             <img
                               src={activeMedia.previewImage}
                               alt={`${modalState.project.title} preview`}
+                              loading="lazy"
+                              decoding="async"
                               className={styles.viewerScreenshot}
                             />
                           ) : (
