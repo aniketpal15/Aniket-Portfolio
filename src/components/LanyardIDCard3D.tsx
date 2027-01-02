@@ -631,15 +631,23 @@ export default function LanyardIDCard3D({
   const [isHovered, setIsHovered] = useState(false);
   const [entryTrigger, setEntryTrigger] = useState(0);
   const [isCompact, setIsCompact] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const cardRootRef = useRef<HTMLDivElement>(null);
   const wasVisibleRef = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1024px)");
+    const mobileMq = window.matchMedia("(max-width: 767px)");
     const sync = () => setIsCompact(mq.matches);
+    const syncMobile = () => setIsMobile(mobileMq.matches);
     sync();
+    syncMobile();
     mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    mobileMq.addEventListener("change", syncMobile);
+    return () => {
+      mq.removeEventListener("change", sync);
+      mobileMq.removeEventListener("change", syncMobile);
+    };
   }, []);
 
   useEffect(() => {
@@ -691,8 +699,10 @@ export default function LanyardIDCard3D({
       <Canvas
         dpr={[1, 2]}
         camera={
-          isCompact
-            ? { position: [0, -0.35, 10.8], fov: 36 }
+          isMobile
+            ? { position: [0, -0.2, 9.1], fov: 34 }
+            : isCompact
+              ? { position: [0, -0.35, 10.8], fov: 36 }
             : { position: [0, -0.07, 9.02], fov: 35 }
         }
         gl={{ antialias: true, alpha: true }}

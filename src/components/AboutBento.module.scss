@@ -125,6 +125,17 @@
   gap: 0.7rem;
 }
 
+.certHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.certToggle {
+  display: none;
+}
+
 .groupLabel {
   font-family: $font-mono;
   font-size: 0.78rem;
@@ -137,6 +148,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+.certRow {
+  display: contents;
+}
+
+.expandedCerts {
+  display: none;
 }
 
 .certPill {
@@ -262,5 +281,214 @@
   @include respond-below($bp-lg) {
     bottom: 0.45rem;
     font-size: 0.62rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .section {
+    padding: clamp(3rem, 7svh, 5rem) clamp(20px, 4vw, 40px) 5rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.85fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: center;
+  }
+
+  .bioColumn {
+    grid-column: 1;
+  }
+
+  .title {
+    font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+  }
+
+  .eduTabBar {
+    gap: 8px;
+  }
+
+  .eduTab {
+    padding: 6px 11px;
+    font-size: clamp(0.76rem, 1.7vw, 0.88rem);
+  }
+
+  .uemBadge {
+    padding: 6px 11px;
+    font-size: clamp(0.68rem, 1.4vw, 0.76rem);
+  }
+
+  .bioText {
+    font-size: clamp(0.88rem, 1.8vw, 0.98rem);
+    line-height: 1.56;
+  }
+
+  .certPill {
+    padding: 6px 11px;
+    font-size: clamp(0.68rem, 1.45vw, 0.78rem);
+  }
+
+  .portraitStage {
+    grid-column: 2;
+    height: clamp(360px, 46svh, 460px);
+    min-height: clamp(360px, 46svh, 460px);
+    overflow: visible;
+  }
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: clamp(48px, 7svh, 72px) clamp(16px, 5vw, 28px) 4rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .bioColumn {
+    display: contents;
+  }
+
+  .header,
+  .eduTabBar,
+  .bioText,
+  .portraitStage,
+  .tabGroup {
+    grid-column: 1;
+  }
+
+  .header {
+    order: 1;
+    margin-bottom: clamp(10px, 1.8svh, 16px);
+  }
+
+  .title {
+    font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+    line-height: 1.08;
+  }
+
+  .eduTabBar {
+    order: 2;
+    gap: 8px;
+    margin-bottom: clamp(12px, 2svh, 20px);
+  }
+
+  .eduTab {
+    padding: 6px 12px;
+    font-size: clamp(0.7rem, 2.8vw, 0.78rem);
+    white-space: nowrap;
+  }
+
+  .uemBadge {
+    padding: 6px 12px;
+    font-size: clamp(0.66rem, 2.5vw, 0.74rem);
+    white-space: nowrap;
+  }
+
+  .bioText {
+    order: 3;
+    margin-bottom: clamp(16px, 2.5svh, 24px);
+    font-size: clamp(0.88rem, 3.6vw, 0.96rem);
+    line-height: 1.56;
+  }
+
+  .portraitStage {
+    order: 4;
+    width: 100%;
+    height: clamp(290px, 44svh, 360px);
+    min-height: clamp(290px, 44svh, 360px);
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .stageHint {
+    bottom: 0.45rem;
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .tabGroup {
+    order: 5;
+    margin-top: clamp(14px, 2.2svh, 20px);
+    padding-top: clamp(14px, 2.2svh, 20px);
+    gap: 10px;
+  }
+
+  .certHeader {
+    gap: 0.75rem;
+  }
+
+  .certToggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 5px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    color: $text-secondary;
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .pillRow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-inline: -#{clamp(16px, 5vw, 28px)};
+    padding-inline: clamp(16px, 5vw, 28px);
+    overflow: hidden;
+  }
+
+  .certRow {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18px,
+      #000 calc(100% - 18px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18px,
+      #000 calc(100% - 18px),
+      transparent 100%
+    );
+  }
+
+  .certRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .certPill {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .expandedCerts {
+    display: grid;
+    gap: 8px;
+  }
+
+  .expandedCerts .certPill {
+    white-space: normal;
+    line-height: 1.35;
+    border-radius: 12px;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import { PROFILE } from "@/data/portfolio";
 import styles from "./AboutBento.module.scss";
 
@@ -8,7 +9,32 @@ const LanyardIDCard3D = dynamic(() => import("./LanyardIDCard3D"), {
   ssr: false,
 });
 
+const certifications = [
+  "NPTEL C & Java",
+  "Apna College AI ML",
+  "Apna College MERN/SQL",
+  "Google Cloud Arcade",
+  "NVIDIA Certificate of Competency – Jetson Nano AI",
+  "Google Cloud Study Jams 2025 – Tier 1",
+  "DeepLearning.AI (Coursera)",
+  "Introduction to AI – IBM",
+  "Prompt Engineering (Coursera)",
+  "Foundations of Cybersecurity – Google",
+  "AWS – Software Development",
+  "AWS – Amazon ECS Knowledge Badge Assessment",
+] as const;
+
+function CertificationPill({ label }: { label: string }) {
+  return (
+    <span className={styles.certPill} data-no-shock>
+      {label}
+    </span>
+  );
+}
+
 export default function AboutBento() {
+  const [showAllCerts, setShowAllCerts] = useState(false);
+
   return (
     <section id="about" className={styles.section}>
       <div className={styles.grid}>
@@ -33,23 +59,41 @@ export default function AboutBento() {
           </p>
 
           <div className={styles.tabGroup}>
-            <span className={styles.groupLabel}>Core Certifications</span>
-            <div className={styles.pillRow}>
-              <span className={styles.certPill}>NPTEL C &amp; Java</span>
-              <span className={styles.certPill}>Apna College AI ML</span>
-              <span className={styles.certPill}>Apna College MERN/SQL</span>
-              <span className={styles.certPill}>Google Cloud Arcade</span>
-              <span className={styles.certPill}>NVIDIA Certificate of Competency – Jetson Nano AI</span>
-              <span className={styles.certPill}>Google Cloud Study Jams 2025 – Tier 1</span>
-              <span className={styles.certPill}>DeepLearning.AI (Coursera)</span>
-              <span className={styles.certPill}>Introduction to AI – IBM</span>
-              <span className={styles.certPill}>Prompt Engineering (Coursera)</span>
-              <span className={styles.certPill}>Foundations of Cybersecurity – Google</span>
-              <span className={styles.certPill}>AWS – Software Development</span>
-              <span className={styles.certPill}>AWS – Amazon ECS Knowledge Badge Assessment</span>
+            <div className={styles.certHeader}>
+              <span className={styles.groupLabel}>Core Certifications</span>
+              <button
+                type="button"
+                className={styles.certToggle}
+                aria-expanded={showAllCerts}
+                data-no-shock
+                onClick={() => setShowAllCerts((current) => !current)}
+              >
+                {showAllCerts ? "Show compact" : "View all (12)"}
+              </button>
+            </div>
+
+            {!showAllCerts ? (
+              <div className={styles.pillRow} data-no-shock>
+                <div className={styles.certRow}>
+                  {certifications.slice(0, 6).map((label) => (
+                    <CertificationPill key={label} label={label} />
+                  ))}
+                </div>
+                <div className={styles.certRow}>
+                  {certifications.slice(6).map((label) => (
+                    <CertificationPill key={label} label={label} />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className={styles.expandedCerts} data-no-shock>
+                {certifications.map((label) => (
+                  <CertificationPill key={label} label={label} />
+                ))}
+              </div>
+            )}
             </div>
           </div>
-        </div>
 
         <div className={styles.portraitStage}>
           <LanyardIDCard3D
