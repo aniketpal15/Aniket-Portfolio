@@ -217,6 +217,7 @@ const FINISHES: Record<string, FinishLook> = {
 const BAND_COLUMNS = [0, 0.07, 0.93, 1];
 const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
 const FLIP_SPIN = 9;
+const STRAP_TOP_FADE = 0.12;
 
 const FOIL_VERTEX_HEAD = `
 varying vec2 vFoilUv;
@@ -477,6 +478,14 @@ const buildBandGeometry = (count: number) => {
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * columns * 3), 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(count * columns * 3), 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * columns * 2), 2));
+  const strapT = new Float32Array(count * columns);
+  for (let i = 0; i < count; i++) {
+    const t = count > 1 ? i / (count - 1) : 1;
+    for (let c = 0; c < columns; c++) {
+      strapT[i * columns + c] = t;
+    }
+  }
+  geometry.setAttribute('strapT', new THREE.BufferAttribute(strapT, 1));
   const index: number[] = [];
   for (let i = 0; i < count - 1; i++) {
     for (let c = 0; c < columns - 1; c++) {
@@ -1088,8 +1097,22 @@ const Lanyard = ({
       sheen: 1,
       sheenRoughness: 0.42,
       sheenColor: new THREE.Color(0.32, 0.32, 0.34),
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      transparent: true
     });
+    bandMaterial.customProgramCacheKey = () => 'lanyard-band-top-fade';
+    bandMaterial.onBeforeCompile = (shader: THREE.WebGLProgramParametersWithUniforms) => {
+      shader.uniforms.uStrapTopFade = { value: STRAP_TOP_FADE };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float strapT;\nvarying float vStrapT;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrapT = strapT;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uStrapTopFade;\nvarying float vStrapT;')
+        .replace(
+          '#include <opaque_fragment>',
+          'diffuseColor.a *= smoothstep(0.0, uStrapTopFade, vStrapT);\n#include <opaque_fragment>'
+        );
+    };
 
     const cardGroup = new THREE.Group();
     const bodyMesh = new THREE.Mesh(undefined, edgeMaterial);
